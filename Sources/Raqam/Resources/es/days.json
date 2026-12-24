@@ -1,0 +1,7 @@
+{
+  "threeDaysAgo": ["trasanteayer"],
+  "dayBeforeYesterday": ["anteayer", "antes de ayer", "antier"],
+  "dayAfterTomorrow": ["pasado mañana"],
+  "periodStarts": ["principio", "principios", "comienzo", "comienzos", "inicio", "inicios"],
+  "periodEnds": ["fin", "fines", "final", "finales"]
+}

@@ -1,0 +1,21 @@
+{
+  "threeDaysAgo": ["さきおととい", "一昨々日"],
+  "dayBeforeYesterday": ["一昨日", "おととい"],
+  "dayAfterTomorrow": ["明後日", "あさって"],
+  "inThreeDays": ["しあさって", "明々後日"],
+  "lastWeek": ["先週"],
+  "thisWeek": ["今週"],
+  "nextWeek": ["来週"],
+  "lastMonth": ["先月"],
+  "thisMonth": ["今月"],
+  "nextMonth": ["来月"],
+  "lastYear": ["去年", "昨年"],
+  "thisYear": ["今年"],
+  "nextYear": ["来年"],
+  "startOfMonth": ["月初", "月初め"],
+  "endOfMonth": ["月末"],
+  "startOfYear": ["年初", "年始"],
+  "endOfYear": ["年末"],
+  "periodStarts": ["初め"],
+  "periodEnds": ["末"]
+}

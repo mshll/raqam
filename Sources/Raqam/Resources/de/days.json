@@ -1,0 +1,12 @@
+{
+  "threeDaysAgo": ["vorvorgestern"],
+  "dayBeforeYesterday": ["vorgestern"],
+  "dayAfterTomorrow": ["übermorgen"],
+  "inThreeDays": ["überübermorgen"],
+  "startOfMonth": ["monatsanfang", "monatsbeginn"],
+  "endOfMonth": ["monatsende"],
+  "startOfYear": ["jahresanfang", "jahresbeginn"],
+  "endOfYear": ["jahresende"],
+  "periodStarts": ["anfang", "beginn"],
+  "periodEnds": ["ende"]
+}

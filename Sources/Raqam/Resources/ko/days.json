@@ -1,0 +1,21 @@
+{
+  "threeDaysAgo": ["그끄저께"],
+  "dayBeforeYesterday": ["그저께", "그제"],
+  "dayAfterTomorrow": ["모레", "내일모레"],
+  "inThreeDays": ["글피"],
+  "lastWeek": ["지난주", "지난 주", "저번주", "저번 주"],
+  "thisWeek": ["이번주", "이번 주"],
+  "nextWeek": ["다음주", "다음 주"],
+  "lastMonth": ["지난달", "지난 달", "저번 달"],
+  "thisMonth": ["이번달", "이번 달"],
+  "nextMonth": ["다음달", "다음 달"],
+  "lastYear": ["작년", "지난해"],
+  "thisYear": ["올해", "금년"],
+  "nextYear": ["내년", "다음 해"],
+  "startOfMonth": ["월초", "월 초"],
+  "endOfMonth": ["월말", "월 말"],
+  "startOfYear": ["연초", "년 초", "년초"],
+  "endOfYear": ["연말", "년 말", "년말"],
+  "periodStarts": ["초"],
+  "periodEnds": ["말"]
+}

@@ -1,0 +1,126 @@
+import Foundation
+import Testing
+@testable import Raqam
+
+@Suite struct SpokenAmountsTests {
+    private let calculator = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        var customization = EngineCustomization.standardWith(locale: Locale(identifier: "en_US"), calendar: calendar)
+        customization.featureFlags.variableDeclarations = true
+        customization.machineTimeZoneOverride = .gmt
+        customization.clock = { Date(timeIntervalSince1970: 1_773_847_800) }
+        return Calculator(customization: customization)
+    }()
+
+    private func value(_ line: String) -> String {
+        calculator.calculate(line).stringValue
+    }
+
+    @Test(arguments: [
+        ("a third of 90", "30"), ("two thirds of 90", "60"), ("2 and a half hours", "2.5 hours"), ("an hour and a half", "1.5 hours"),
+        ("half an hour", "0.5 hours"), ("three quarters of an hour", "0.75 hours"), ("half a million", "500k"), ("a dozen", "12"),
+        ("10 times a dozen", "120"), ("a hundred", "100"), ("three point five", "3.5"), ("greater of 20 and half of 30", "20"),
+    ])
+    func amounts(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("5 times 3", "15"), ("3 times a day", "3"), ("twice 45", "90"), ("double 5 + 1", "11"), ("10% of twice 45", "9"), ("half of 3/4 cup", "0.375 cups"), ("10% of 3/4 cup", "0.075 cups"), ("half of 3/4", "⅜"),
+        ("3 squared + 4 squared", "25"), ("(1 + 2) cubed", "27"), ("max(3, 9, 4) * 2", "18"), ("min(3, 9, 4)", "3"), ("min(1 m, 2 ft)", "2 feet"),
+        ("2 * e", "5.4365636569"),
+    ])
+    func operations(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("add 5 to 10", "15"), ("add $5 to $10", "$15.00"), ("add 5, 6 and 7", "18"), ("add 5% to 10", "10.5"), ("subtract 5 from 20", "15"),
+        ("take $5 from $20", "$15.00"), ("subtract 2 weeks from today", "March 4"), ("add 3 days to March 5", "March 8"), ("6 divided by two", "3"),
+        ("10 divided by 1/2", "20"), ("third of 90", "30"),
+    ])
+    func spokenSums(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("sum of 1,2,3", "6"), ("average of 1,2", "1.5"), ("max(100,200)", "200"), ("total of 1,200", "1,200"), ("average of 1,200 and 1,400", "1,300"),
+    ])
+    func listsWithoutSpaces(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("5 in", "5 inches"), ("4 in x 6 in", "24 in²"), ("10 in - 2 in", "8 inches"), ("1 1/2 in", "1.5 inches"), ("3/4 in to mm", "19.05 mm"),
+        ("$5 in", "$5.00"), ("5 in x", "5x"), ("5 in 3", "3"),
+    ])
+    func inches(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("first monday of march 2026", "March 2"), ("second tuesday of may", "May 12"), ("last day of february 2028", "February 29, 2028"),
+        ("4th thursday of november 2025", "November 27, 2025"), ("fifth monday of february 2026", "February 2026"), ("first of march", "March 1"),
+        ("3. March 2024", "March 3, 2024"),
+    ])
+    func namedDays(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("3 tickets at $25", "$75.00"), ("2 coffees at $4.50 + 3 teas at $3", "$18.00"), ("iPhone 15 at $999", "$999.00"),
+        ("$100 each for 4 people", "$400.00"), ("$5 + 50 cents", "$5.50"), ("€5 + 50 cents", "€5.50"), ("$5 + 50¢", "$5.50"),
+        ("£5 + 50p", "£5.50"), ("50 cents + $5", "$5.50"), ("50 cents + 75 cents", "125 cents"), ("$1.2m", "$1.2M"),
+    ])
+    func money(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("1/2 of $80", "$40.00"), ("½ of 90", "45"), ("0.25 of 200", "50"), ("5 of 20", "25%"), ("1/2 of 50%", "¼"),
+    ])
+    func shares(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("1:30 * 2", "3 hours"), ("7:45 * $20/hour", "$155.00"), ("$20/hour * 1:30", "$30.00"), ("42 km / 3h30m", "12 km/hour"), ("a gallon in liters", "3.785411784 L"), ("3 + 5 =", "8"), ("1h30m / 2", "45 min"), ("5pm + 1:30", "6:30 PM"), ("5 ft 6 in / 6 in", "11"),
+    ])
+    func clockLengthsAndRatios(line: String, expected: String) {
+        #expect(value(line).replacing("\u{202F}", with: " ") == expected)
+    }
+
+    @Test(arguments: [
+        ("16:9", "1.7777777778"), ("1920 / 16:9", "1,080"), ("1080 * 16:9", "1,920"), ("(3:2) * 10", "15"), ("aspect ratio 2.39:1", "2.39"),
+        ("16:10", "4:10 PM"), ("5:3 two", "5"), ("1: 5", "5"), ("Week 1:5", "5"), ("1:5 kg", "5 kg"),
+    ])
+    func ratios(line: String, expected: String) {
+        #expect(value(line).replacing("\u{202F}", with: " ") == expected)
+    }
+
+    @Test(arguments: [
+        ("120 to 150 percent change", "25%"), ("from 80 to 60 percent decrease", "-25%"), ("from 120 to 150 % increase", "25%"), ("5 to 10 percent increase", "10%"),
+        ("1000 people growing 3% a year for 10 years", "1,343.9163793441"), ("200 employees shrinking 5% a year for 2 years", "180.5"),
+    ])
+    func changes(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("first quarter of 2024", "Q1 2024"), ("2nd quarter 2024", "Q2 2024"), ("second quarter", "Q2"), ("days in the third quarter of 2024", "days in Q3 2024"), ("days in fourth quarter of 2024", "days in Q4 2024"),
+    ])
+    func quarters(line: String, written: String) {
+        #expect(value(line) == value(written))
+        #expect(!value(line).isEmpty)
+    }
+
+    @Test(arguments: [("a quarter of 90", "22.5"), ("three quarters of 80", "60"), ("first quarter mile", ""), ("first quarter of an hour", "")])
+    func quartersOfOtherThings(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test func longLinesStayLinear() {
+        #expect(calculationCPUTime(String(repeating: "5p ", count: 4_000)) < .seconds(5))
+    }
+}

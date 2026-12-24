@@ -1,0 +1,10 @@
+{
+  "dayBeforeYesterday": ["avant-hier", "avant hier"],
+  "dayAfterTomorrow": ["après-demain", "après demain"],
+  "lastYear": ["l'an dernier", "l'an passé", "l'année dernière", "l'année passée"],
+  "nextYear": ["l'an prochain", "l'année prochaine"],
+  "periodStarts": ["début"],
+  "periodEnds": ["fin"],
+  "startOfYear": ["début de l'année", "début d'année"],
+  "endOfYear": ["fin de l'année", "fin d'année"]
+}

@@ -1,0 +1,14 @@
+{
+  "threeDaysAgo": ["позапозавчера"],
+  "dayBeforeYesterday": ["позавчера"],
+  "dayAfterTomorrow": ["послезавтра"],
+  "inThreeDays": ["послепослезавтра"],
+  "lastMonth": ["прошлом месяце"],
+  "thisMonth": ["этом месяце"],
+  "nextMonth": ["следующем месяце"],
+  "lastYear": ["прошлом году"],
+  "thisYear": ["этом году"],
+  "nextYear": ["следующем году", "будущем году"],
+  "periodStarts": ["начало", "начала", "начале"],
+  "periodEnds": ["конец", "конца", "конце"]
+}

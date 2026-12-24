@@ -1,0 +1,12 @@
+{
+  "articles": ["ein", "eine", "einem", "einer", "einen", "eines"],
+  "of": ["von", "vom", "der", "des"],
+  "parts": {"drittel": 3, "viertel": 4, "fünftel": 5, "sechstel": 6, "siebtel": 7, "achtel": 8, "neuntel": 9, "zehntel": 10, "hundertstel": 100},
+  "shares": {"dreiviertel": "3/4"},
+  "plusHalf": ["und eine halbe", "und ein halbes", "und ein halber", "einhalb"],
+  "numbers": {"eineinhalb": 1.5, "einundeinhalb": 1.5, "anderthalb": 1.5, "zweieinhalb": 2.5, "zweiundeinhalb": 2.5, "dreieinhalb": 3.5, "viereinhalb": 4.5, "fünfeinhalb": 5.5, "sechseinhalb": 6.5, "siebeneinhalb": 7.5, "achteinhalb": 8.5, "neuneinhalb": 9.5, "zehneinhalb": 10.5},
+  "amounts": {"eine viertelstunde": ["1/4", "stunde"], "viertelstunde": ["1/4", "stunde"], "eine dreiviertelstunde": ["3/4", "stunde"], "dreiviertelstunde": ["3/4", "stunde"]},
+  "powers": {"zum quadrat": 2, "im quadrat": 2, "hoch zwei": 2, "hoch drei": 3, "hoch vier": 4},
+  "factors": {"das doppelte von": 2, "doppelt": 2, "das dreifache von": 3, "das vierfache von": 4, "zweimal": 2, "dreimal": 3},
+  "halves": ["eine halbe", "einer halben", "einen halben", "ein halber", "ein halbes", "halbe", "halber", "halben", "halbes"]
+}

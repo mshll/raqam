@@ -1,0 +1,6 @@
+{
+  "dayAfterTomorrow": ["day after tomorrow", "overmorrow"],
+  "dayBeforeYesterday": ["day before yesterday"],
+  "periodStarts": ["start", "beginning"],
+  "periodEnds": ["end"]
+}

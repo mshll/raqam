@@ -1,0 +1,21 @@
+{
+  "threeDaysAgo": ["大前天"],
+  "dayBeforeYesterday": ["前天"],
+  "dayAfterTomorrow": ["后天"],
+  "inThreeDays": ["大后天"],
+  "lastWeek": ["上周", "上星期", "上个星期", "上礼拜", "上个礼拜"],
+  "thisWeek": ["这周", "本周", "这星期", "这个星期", "本星期", "这个礼拜"],
+  "nextWeek": ["下周", "下星期", "下个星期", "下礼拜", "下个礼拜"],
+  "lastMonth": ["上月", "上个月"],
+  "thisMonth": ["本月", "这个月"],
+  "nextMonth": ["下月", "下个月"],
+  "lastYear": ["去年"],
+  "thisYear": ["今年"],
+  "nextYear": ["明年"],
+  "startOfMonth": ["月初"],
+  "endOfMonth": ["月底", "月末"],
+  "startOfYear": ["年初"],
+  "endOfYear": ["年底", "年末"],
+  "periodStarts": ["初"],
+  "periodEnds": ["底", "末"]
+}

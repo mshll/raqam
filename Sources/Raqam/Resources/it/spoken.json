@@ -1,0 +1,10 @@
+{
+  "articles": ["un", "una", "uno"],
+  "of": ["di", "del", "della", "dei"],
+  "parts": {"terzo": 3, "terzi": 3, "quarto": 4, "quarti": 4, "quinto": 5, "quinti": 5, "sesto": 6, "sesti": 6, "settimo": 7, "settimi": 7, "ottavo": 8, "ottavi": 8, "nono": 9, "noni": 9, "decimo": 10, "decimi": 10, "centesimo": 100},
+  "plusHalf": ["e mezzo", "e mezza"],
+  "amounts": {"mezz'ora": ["1/2", "ora"], "mezz’ora": ["1/2", "ora"], "un quarto d'ora": ["1/4", "ora"], "un quarto d’ora": ["1/4", "ora"], "tre quarti d'ora": ["3/4", "ora"], "tre quarti d’ora": ["3/4", "ora"], "un'ora e mezza": ["1.5", "ora"], "un’ora e mezza": ["1.5", "ora"]},
+  "powers": {"al quadrato": 2, "al cubo": 3},
+  "factors": {"il doppio di": 2, "il triplo di": 3, "due volte": 2, "tre volte": 3},
+  "halves": ["mezzo", "mezza", "mezz'"]
+}
