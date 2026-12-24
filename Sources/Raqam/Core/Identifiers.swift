@@ -390,8 +390,8 @@ public enum FunctionIdentifier: String, CaseIterable, Hashable, Sendable, Decoda
     case investmentRequiredForReturn
     case periodicInterestOnLoanRepayment
     case totalInterestOnLoanRepayment
-    case periodicLoanRepayment
     case totalLoanRepayment
+    case periodicLoanRepayment
     case compoundInterestSansPrincipalCompoundingOverPeriod
     case compoundInterestSansPrincipal
     case compoundInterestCompoundingOverPeriod

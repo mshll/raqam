@@ -27,13 +27,15 @@ extension Lexer {
         return result
     }
 
-    /// `2024 Q1` = `Q1 2024`, each token at the place of the other. A year after a month or another quarter belongs to that (`Q1 2024 Q2`).
+    /// `2024 Q1` = `Q1 2024`, each token at the place of the other. A year after a month or another quarter belongs to that (`March 4 2024 Q1`,
+    /// `Q1 2024 Q2`).
     private static func turnYearQuarters(_ tokens: [Token], _ setup: Setup) -> [Token] {
         guard tokens.contains(where: isQuarter) else { return tokens }
         var result = tokens
         for index in result.indices.dropFirst(2) where isQuarter(result[index]) && result[index - 1].isWhitespace && isYear(result[index - 2]) {
-            let neighbours = [result[..<(index - 2)].last { !$0.isWhitespace }, result[(index + 1)...].first { !$0.isWhitespace }]
-            guard !neighbours.contains(where: { $0.map { isQuarter($0) || isYear($0) || setup.isMonth($0.stringValue) } == true }) else { continue }
+            let before = Array(result[..<(index - 2)].reversed().lazy.filter { !$0.isWhitespace }.prefix(2)), after = result[(index + 1)...].first { !$0.isWhitespace }
+            guard !before.contains(where: { isQuarter($0) || setup.isMonth($0.stringValue) }), before.first.map(isYear) != true,
+                  after.map({ isQuarter($0) || isYear($0) || setup.isMonth($0.stringValue) }) != true else { continue }
             let (year, quarter) = (result[index - 2], result[index])
             result[index - 2] = Token(type: quarter.type, subType: quarter.subType, stringValue: quarter.stringValue, range: year.range)
             result[index] = Token(type: year.type, subType: year.subType, stringValue: year.stringValue, range: quarter.range, metadata: TokenMetadata(value: year.value))

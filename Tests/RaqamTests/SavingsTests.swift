@@ -287,6 +287,11 @@ private let everydayLines: [(language: String, locale: String, line: String, exp
 ]
 
 private let neighbouringLines: [(language: String, locale: String, line: String, expected: String)] = [
+    ("de", "de_DE", "gesamte Rückzahlung für einen Kredit von 10000 € für 2 Jahre zu 5 %", "10.529,13 €"),
+    ("es", "es_ES", "pago total de un préstamo de 10000 € durante 2 años al 5 %", "10.529,13 €"),
+    ("ru", "ru_RU", "общая выплата по кредиту 10000 ₽ на 2 года под 5%", "10 529,13 ₽"),
+    ("fr", "fr_FR", "10000 € empruntés à 5 % sur 2 ans", "438,71 €"),
+    ("ko", "ko_KR", "10000 대출 연 5% 2년 총 이자", "529.1335361764"),
     ("en", "en_US", "$500 at 7% for 10 years", "$983.58"),
     ("en", "en_US", "500 reduced by 10%", "450"),
     ("en", "en_US", "20 cans at $3", "$60.00"),

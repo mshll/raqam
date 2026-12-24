@@ -149,6 +149,15 @@ import Testing
         #expect(value(line) == expected)
     }
 
+    @Test(arguments: [
+        ("monthly repayment on a $10000 loan at 5% for 2 years", "$438.71"), ("total repayment on a $10000 loan at 5% for 2 years", "$10,529.13"),
+        ("interest repayment on a $10000 loan for 2 years at 5%", "$529.13"), ("total payment on $10000 for 2 years at 5%", "$10,529.13"),
+        ("monthly interest on $1000 at 12% for 2 years", "$10.60"), ("12 cans if 3 cost $5", "$20.00"),
+    ])
+    func loansStayLoans(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
     @Test func longLinesStayLinear() {
         #expect(calculationCPUTime(String(repeating: "5p ", count: 4_000)) < .seconds(5))
     }

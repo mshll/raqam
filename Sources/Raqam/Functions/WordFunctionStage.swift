@@ -331,21 +331,27 @@ struct WordFunctionMatcher {
         return (result.tokens, folded)
     }
 
-    /// The noun a number counts is no word of the phrase (`1000 people growing 3% a year for 10 years`, `12 cans at 3 for $5`).
+    /// The noun a number counts is no word of the phrase (`1000 people growing 3% a year for 10 years`, `12 cans at 3 for $5`), where the
+    /// phrase then matches with it: `1000 loan at 5% for 2 years` is a loan.
     private func countedNumbers(_ tokens: [Token], _ sequences: [PrototypeSequence]) -> [Token]? {
-        let counting = sequences.filter { Self.countingFunctions.contains($0.identifier) }
-        guard !counting.isEmpty else { return nil }
-        let words = Set(counting.flatMap(\.words))
+        let growths = sequences.filter { Self.amountGrowthFunctions.contains($0.identifier) }, packs = sequences.filter { $0.identifier == .priceAtPackPrice }
+        guard !growths.isEmpty || !packs.isEmpty else { return nil }
+        let words = Set(growths.flatMap(\.words)), packWords = Set(packs.flatMap(\.words))
         let isWord = { (index: Int) in tokens.indices.contains(index) && tokens[index].type == .wordComment }
+        let joinsGrowth = { (index: Int) in isWord(index) && words.contains(tokens[index].stringValue.lowercased()) }
+        let joinsPack = { (index: Int) in
+            !packs.isEmpty && tokens.indices.contains(index) && (packWords.contains(tokens[index].stringValue.lowercased()) || tokens[index].is(.prepositionWord, .prepositionWordAt))
+        }
         guard let index = tokens.indices.first(where: { index in
-            tokens[index].type == .number && isWord(index + 2) && !words.contains(tokens[index + 2].stringValue.lowercased())
-                && tokens.indices.contains(index + 4) && (words.contains(tokens[index + 4].stringValue.lowercased()) || tokens[index + 4].is(.prepositionWord, .prepositionWordAt))
+            tokens[index].type == .number && isWord(index + 2) && !words.contains(tokens[index + 2].stringValue.lowercased()) && (joinsGrowth(index + 4) || joinsPack(index + 4))
         }), let value = tokens[index].value?.decimalValue else { return nil }
         var counted = tokens
         let number = context.source.token(.number, .decimalNumber, spanning: Array(tokens[index...index + 2]), metadata: TokenMetadata(value: .decimal(value)))
         counted.replaceSubrange(index...index + 2, with: [number])
         var trial = self
-        return trial.firstMatch(counted, counting).map { $0.children.contains { $0.range == number.range } } == true ? counted : nil
+        return [joinsGrowth(index + 4) ? growths : [], packs].contains { candidates in
+            !candidates.isEmpty && trial.firstMatch(counted, candidates).map { $0.children.contains { $0.range == number.range } } == true
+        } ? counted : nil
     }
 
     /// The percent word after the second of two amounts belongs to the change (`120 to 150 percent change`, `from 120 to 150 percent
@@ -691,7 +697,7 @@ struct WordFunctionMatcher {
         .growthOverExponentialChange, .timeRequiredForExponentialChange, .timeRequiredForLinearChange, .exponentialGrowth, .exponentialDecay,
     ]
 
-    private static let countingFunctions: Set<FunctionIdentifier?> = [.exponentialGrowth, .exponentialDecay, .compoundInterest, .priceAtPackPrice]
+    private static let amountGrowthFunctions: Set<FunctionIdentifier?> = [.exponentialGrowth, .exponentialDecay, .compoundInterest]
 
     static let yearlyRateFunctions: Set<FunctionIdentifier?> = [
         .compoundInterest, .compoundInterestSansPrincipal, .periodicLoanRepayment, .totalLoanRepayment, .totalInterestOnLoanRepayment, .periodicInterestOnLoanRepayment, .presentValue,
