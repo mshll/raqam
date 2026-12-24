@@ -22,18 +22,13 @@ struct NumberSyntax {
     /// Digits per group above the lowest group of three: 2 in Indian grouping (`1,00,000`), else 3.
     let upperGroupSize: Int
 
-    /// Arabic and Persian locales (`٫` decimal): `,` reads as the decimal point and the value keeps only the integer part (ar_SA `1,5` = 1,
-    /// `0,5` = 0, `,5` is a word).
-    let truncatesFraction: Bool
-
+    /// Arabic and Persian marks read as the ones typed with Latin digits: ar_KW `1,234.5` and `١٬٢٣٤٫٥` are one number.
     init(locale: Locale, policy: MisplacedThousandsSeparatorBehavior) {
         let decimal = locale.decimalSeparator?.first ?? "."
-        truncatesFraction = decimal != "." && decimal != ","
-        self.decimal = truncatesFraction ? "," : decimal
+        self.decimal = decimal == Self.arabicDecimal ? "." : decimal
         let grouping = locale.groupingSeparator?.first ?? ","
         groupsWithSpaces = grouping.isWhitespace
-        // Only ASCII-like marks join digits: ar_SA `1٬000` = `1`, `٬`, `000`; sd `1,000` (grouping `٬`) is a word.
-        self.grouping = groupsWithSpaces || !Self.marks.contains(grouping) ? nil : grouping
+        self.grouping = grouping == Self.arabicGrouping ? "," : Self.marks.contains(grouping) ? grouping : nil
         self.policy = policy
         upperGroupSize = Self.upperGroupSizes.value(locale.identifier)
     }
@@ -58,6 +53,31 @@ struct NumberSyntax {
             sizes[identifier] = size
             return size
         }
+    }
+
+    private static let arabicDecimal: Character = "٫", arabicGrouping: Character = "٬"
+
+    /// Arabic and Persian digits, their separators and `٪` as the characters this syntax reads, each one UTF-16 unit as before. The digits that end an
+    /// Arabic word are part of the name (`سعر٢ = 10`).
+    func readable(_ text: String) -> String {
+        // Their first UTF-8 bytes.
+        guard text.utf8.contains(where: { $0 == 0xD9 || $0 == 0xDB }) else { return text }
+        var endsName = false
+        return String(String.UnicodeScalarView(text.unicodeScalars.map { scalar in
+            let zero: UInt32? = switch scalar {
+            case "٠"..."٩": 0x0660
+            case "۰"..."۹": 0x06F0
+            default: nil
+            }
+            if let zero { return endsName ? scalar : Unicode.Scalar(scalar.value - zero + 0x30)! }
+            endsName = (0x0620...0x06FF).contains(scalar.value) && scalar.properties.isAlphabetic
+            return switch scalar {
+            case "٫": decimal.unicodeScalars.first!
+            case "٬": (grouping ?? " ").unicodeScalars.first!
+            case "٪": "%"
+            default: scalar
+            }
+        }))
     }
 
     func isSeparator(_ c: Character) -> Bool {
@@ -98,7 +118,11 @@ struct NumberSyntax {
     func value(_ text: String) -> Decimal? {
         if !text.isEmpty, text.utf8.allSatisfy(Self.isDigit) { return text.utf8.count <= 18 ? Self.wholeNumber(text.utf8) : Self.parse(text, "") }
         if groupsWithSpaces, text.contains("'") {
-            return value(text.filter { $0 != "'" }) == nil ? nil : Self.parse(text.prefix(while: \.isASCIIDigit), "")
+            return text.contains(".") || value(text.filter { $0 != "'" }) == nil ? nil : Self.parse(text.prefix(while: \.isASCIIDigit), "")
+        }
+        // Where spaces group, a point separates nothing else (fr `12.5`).
+        if groupsWithSpaces, decimal == ",", !text.contains(","), let point = text.firstIndex(of: "."), text.lastIndex(of: ".") == point {
+            return value(text.replacing(".", with: ","))
         }
         let lexeme = groupsWithSpaces ? text.filter { !$0.isWhitespace }[...] : text[...]
         guard let first = lexeme.first, !isGrouping(first) else { return nil }
@@ -134,7 +158,6 @@ struct NumberSyntax {
             integer = String(groups[0])
             fractionDigits = String(groups[1])
         }
-        if truncatesFraction { return integer.isEmpty ? nil : Self.parse(integer, "") }
         return Self.parse(integer, fractionDigits)
     }
 

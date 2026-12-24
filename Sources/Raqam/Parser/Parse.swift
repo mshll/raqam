@@ -69,7 +69,8 @@ extension Engine {
         guard !expression.isEmpty else { return TokenList(tokens: []) }
         let vocabulary = Vocabulary.current(locale: customization.locale, seeksDate: customization.featureFlags.dateParsingOptions.seeksDate)
         let variables = Self.readableVariables(variables, isSheet: isSheet, customization: parsingCustomization, vocabulary: vocabulary)
-        let context = ParseContext(source: Source(expression), customization: parsingCustomization, variables: variables, commenting: commenting, vocabulary: vocabulary)
+        let numbers = NumberSyntax(locale: customization.locale, policy: customization.featureFlags.misplacedThousandsSeparatorBehavior)
+        let context = ParseContext(source: Source(numbers.readable(expression)), customization: parsingCustomization, variables: variables, commenting: commenting, vocabulary: vocabulary)
         var tokens: [Token] = []
         for stage in ParseStage.allCases {
             ContentCache.shared.noteReaching(stage, tokens, customization)

@@ -125,3 +125,30 @@ func aSignBeforeAPercentSignIsAnOperatorInCJKLocales(_ expression: String, _ loc
 func wholeNumbersTakeTheLocalesDigits(_ identifier: String, _ line: String, _ expected: String) {
     #expect(Calculator(customization: .standardWith(locale: Locale(identifier: identifier))).calculate(line).stringValue == expected)
 }
+
+@Test(arguments: [
+    ("ar_KW", "12.5 * 2", "٢٥"), ("ar_KW", "١٢٫٥ * ٢", "٢٥"), ("ar_KW", "1,234.5", "١٬٢٣٤٫٥"), ("ar_KW", "١٬٢٣٤٫٥", "١٬٢٣٤٫٥"), ("ar_KW", "٢٠٪ of ٥٠", "١٠"),
+    ("ar_SA", "3.5", "٣٫٥"), ("ar_AE", "١٢٫٥ * ٢", "25"), ("en_US", "٣ + ٤", "7"), ("en_US", "$١٢٫٥٠ + 1", "$13.50"), ("de_DE", "١٢٫٥ * ٢", "25"),
+    ("fr_FR", "1٬000 + 1", "1 001"), ("fa_IR", "۱۲٫۵ + ۱", "۱۳٫۵"), ("ar_KW", "٣x٤", "١٢"), ("sd_PK", "1,000", "١٬٠٠٠"),
+])
+func arabicAndPersianNumbersReadInEveryRegion(_ identifier: String, _ line: String, _ expected: String) {
+    let answer = Calculator(customization: .standardWith(locale: Locale(identifier: identifier))).calculate(line).stringValue
+    #expect(answer.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{A0}", with: " ") == expected)
+}
+
+@Test(arguments: [
+    ("fr_FR", "12.5 * 2", "25"), ("fr_FR", "1.5 + 1", "2,5"), ("fr_FR", "$5.5 + 1", "$6,50"), ("ru_RU", "57 599.5", "57 599,5"), ("sv_SE", "0.5 + 1", "1,5"),
+    ("fr_FR", "12,5 * 2", "25"), ("fr_FR", "1.2.2003", "1 février 2003"), ("de_DE", "12.5 * 2", "250"),
+])
+func aPointIsDecimalWhereSpacesGroup(_ identifier: String, _ line: String, _ expected: String) {
+    let answer = Calculator(customization: .standardWith(locale: Locale(identifier: identifier))).calculate(line).stringValue
+    #expect(answer.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{A0}", with: " ") == expected)
+}
+
+@Test func arabicNamesKeepTheirDigits() {
+    var customization = EngineCustomization.standardWith(locale: Locale(identifier: "ar_KW"))
+    customization.featureFlags.variableDeclarations = true
+    let sheet = LineCollection(multiLineText: "سعر٢ = ٢٫٥\nسعر٢ * ٢", customization: customization)
+    sheet.evaluateAll()
+    #expect(sheet[1].formattedResult == "٥")
+}

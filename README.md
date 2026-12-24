@@ -31,6 +31,8 @@ It reads English, German, French, Spanish, Italian, Russian, Japanese, Korean an
 | `100ユーロは何円` | ¥17,265 |
 | `100元打8折` | ¥80.00 |
 
+Arabic and Persian digits (`١٢٫٥ * ٢`) read in every region.
+
 ## Requirements
 
 Swift 6, macOS 14 or iOS 17. No dependencies.
