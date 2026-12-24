@@ -505,7 +505,7 @@ func joinsWordsBetweenClocksAndDaysAndReadsLocalAsAWord(_ expression: String, _ 
 
 @Test(arguments: [
     ("5pm EST in minutes", "1,020 min"), ("2024-03-04T17:30:00Z - 38 min in days", "2024-03-04T16:52:00Z"), ("Q4 2026 in days", "92 days"),
-    ("0.5 days - 4 weeks", "-3 weeks 6 days 12 hours"), ("1 day - 1 week", "-6 days"), ("11 fortnights before 2024-03-04T17:30:00Z", "2024-03-04T17:30:00Z"),
+    ("0.5 days - 4 weeks", "-3 weeks 6 days 12 hours"), ("1 day - 1 week", "-6 days"), ("11 fortnights before 2024-03-04T17:30:00Z", "22 weeks"),
     ("2024-03-04T17:30:00Z 11", "11"), ("March 2024 3 years", "March 3, 2024"), ("March 2024 33 years", "33 years"),
 ])
 func convertsClocksToUnitsAndReadsMonthYearDay(_ expression: String, _ expected: String) {

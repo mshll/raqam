@@ -158,7 +158,31 @@ import Testing
         #expect(value(line) == expected)
     }
 
-    @Test func longLinesStayLinear() {
-        #expect(calculationCPUTime(String(repeating: "5p ", count: 4_000)) < .seconds(5))
+    @Test(arguments: [
+        ("2 quarters in months", "6 months"), ("today + 2 quarters", "September 18"), ("2 quarters + 1 month", "7 months"), ("2 decades in years", "20 years"),
+        ("2 fortnights in days", "28 days"), ("3 quarters of 80", "60"), ("3 quarters", "3"), ("last quarter", "Oct 1 – Dec 31, 2025"),
+    ])
+    func longSpans(line: String, expected: String) {
+        #expect(value(line).replacingOccurrences(of: "\u{2009}", with: " ") == expected)
+    }
+
+    @Test(arguments: [
+        ("2h 30", "2 hours 30 min"), ("1h 5 + 2h 30", "3 hours 35 min"), ("2h 30 in minutes", "150 min"), ("8h 30 * $20", "$170.00"), ("1h 90", "1 hour"), ("3 hours 500", "3 hours"),
+    ])
+    func minutesAfterHours(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("|-5|", "5"), ("2 * |3-7|", "8"), ("|-5| + |3 - 10|", "12"), ("abs(|-3|)", "3"), ("5|3", "7"), ("5 | 3", "7"), ("| 5 | 3 |", ""), ("|-5", ""),
+        ("5C2", "10"), ("10P3", "720"), ("5C2 * 2", "20"), ("5 C", "5 °C"), ("2C5", "2"),
+    ])
+    func barsAndSelections(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: ["5p ", "|5| ", "|5|+", "5C2 ", "2h 30 ", "2 quarters ", "٣ "])
+    func longLinesStayLinear(_ part: String) {
+        #expect(calculationCPUTime(String(repeating: part, count: 4_000)) < .seconds(5))
     }
 }

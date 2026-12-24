@@ -17,6 +17,7 @@ extension Lexer {
         if phraseSetup == nil {
             tokens = joinRatios(readSpokenDates(tokens, source, setup), source)
             tokens = SpokenPhrases.read(tokens, context) { setup.isUnit($0) || setup.isCurrency($0) }
+            tokens = MathNotation.read(LongSpan.read(tokens, context, setup), source)
         }
         tokens = SpokenAmounts.read(tokens, context, isUnit: setup.isUnit) { setup.isMonth($0) || setup.isWeekday($0) }
         tokens = mergeSigns(tokens, source, variables: context.variables, setup: setup)

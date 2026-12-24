@@ -145,6 +145,15 @@ func aPointIsDecimalWhereSpacesGroup(_ identifier: String, _ line: String, _ exp
     #expect(answer.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{A0}", with: " ") == expected)
 }
 
+@Test(arguments: [
+    ("de", "de_DE", "2 Quartale in Monaten", "6 Monate"), ("de", "de_DE", "3 Jahrzehnte in Jahren", "30 Jahre"), ("de", "de_DE", "2. Quartal 2024", "1. Apr. – 30. Juni 2024"),
+    ("fr", "fr_FR", "2 trimestres en mois", "6 mois"), ("fr", "fr_FR", "2 siècles en années", "200 ans"), ("es", "es_ES", "3 décadas en años", "30 años"),
+    ("it", "it_IT", "2 trimestri in mesi", "6 mesi"), ("ru", "ru_RU", "3 века в годах", "300 лет"), ("ru", "ru_RU", "2 квартала в месяцах", "6 месяцев"),
+])
+func countsOfLongSpans(_ language: String, _ locale: String, _ line: String, _ expected: String) {
+    #expect(value(line, in: language, locale: locale).replacingOccurrences(of: "\u{A0}", with: " ").replacingOccurrences(of: "\u{2009}", with: " ") == expected)
+}
+
 @Test func arabicNamesKeepTheirDigits() {
     var customization = EngineCustomization.standardWith(locale: Locale(identifier: "ar_KW"))
     customization.featureFlags.variableDeclarations = true

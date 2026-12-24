@@ -45,6 +45,7 @@ final class Vocabulary: Sendable {
     /// Single-letter scalar symbols, unit symbols included (`k`, `m`, `B`), where a letters run glued to digits splits; none in zh and ru.
     let scalarLetters: Set<String>
     private let scaleWords: [String: Int]
+    private let longSpans: [String: LongSpan]
     /// Words that multiply before a number and divide before a unit (es `2 por 5`, `30 € por día`).
     let productWords: Set<String>
     /// The words for second, which name a quarter; elsewhere they may be the unit (`second quarter`, `5 second`).
@@ -101,6 +102,7 @@ final class Vocabulary: Sendable {
         self.scalarLetters = ["zh", "ru"].contains(locale.language.languageCode?.identifier ?? "") ? [] : scalarLetters
         let scales = StaticResources.decode([String: [String: Int]].self, "scales")
         scaleWords = languages.reduce(into: [:]) { words, language in words.merge(scales[language] ?? [:]) { first, _ in first } }
+        longSpans = StaticResources.decode([String: [String: LongSpan]].self, "spans")[languages[0]] ?? [:]
         longestWord = (Array(fixtures.keys) + numberWords.keys + scalars.keys).map(\.count).max() ?? 0
         suffixWords = fixtures.filter { Self.suffixFixtures.contains($0.value) }.keys.sorted { ($0.count, $1) > ($1.count, $0) }
     }
@@ -154,6 +156,8 @@ final class Vocabulary: Sendable {
     func scaleWord(_ word: String) -> Int? {
         scaleWords[word.lowercased()]
     }
+
+    func longSpan(_ word: String) -> LongSpan? { longSpans.isEmpty ? nil : longSpans[word.lowercased()] }
 
     /// The size of a scale word alone: `millions`, `mln`, `thousand`.
     func scale(_ word: String) -> Decimal? {

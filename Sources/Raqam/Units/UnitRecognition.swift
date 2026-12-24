@@ -303,6 +303,20 @@ extension ParseContext {
         }
     }
 
+    /// A whole number under 60 after hours is minutes where the amount ends (`2h 30`, `8 hours 15 * $20`); `100 km/2 h 30` is no clock.
+    func minutesAfterHours(_ tokens: [Token]) -> [Token] {
+        let isHours = { (token: Token) in token.type == .unit && token.value?.unitValue?.identifier == .hours }
+        guard tokens.contains(where: isHours) else { return tokens }
+        return tokens.splicing { index, token in
+            guard token.is(.number, .decimalNumber), index >= 3, tokens[index - 1].isWhitespace, isHours(tokens[index - 2]), token.stringValue.utf8.count <= 2,
+                  let minutes = Int(token.stringValue), minutes < 60, let count = tokens[..<(index - 2)].lastIndex(where: { !$0.isWhitespace }),
+                  tokens[count].type == .number, tokens[count].value?.decimalValue?.isInteger == true,
+                  tokens[(index + 1)...].first(where: { !$0.isWhitespace }).map({ Self.amountEnds.contains($0.type) || $0.type == .converterSymbol }) ?? true else { return nil }
+            let end = Token.Range(location: token.range.upperBound, length: 0)
+            return [token, Token(type: .unit, stringValue: "min", range: end, metadata: TokenMetadata(value: .unit(UnitIdentifier.minutes.unit)))]
+        }
+    }
+
     private static let amountEnds: TokenTypes = [.operator, .bracket, .comma, .semicolon, .equals, .conjunctionWord]
 
     /// A number or fraction (`1/2 in`, `1 1/2 in`) that no currency symbol, colon, dash, slash or month before it makes money, a clock time

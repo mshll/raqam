@@ -1,0 +1,8 @@
+{
+  "en": {"quarter": [3, "months"], "quarters": [3, "months"], "fortnight": [2, "weeks"], "fortnights": [2, "weeks"], "decade": [10, "years"], "decades": [10, "years"], "century": [100, "years"], "centuries": [100, "years"], "millennium": [1000, "years"], "millennia": [1000, "years"]},
+  "de": {"quartal": [3, "months"], "quartale": [3, "months"], "quartalen": [3, "months"], "jahrzehnt": [10, "years"], "jahrzehnte": [10, "years"], "jahrzehnten": [10, "years"], "jahrhundert": [100, "years"], "jahrhunderte": [100, "years"], "jahrhunderten": [100, "years"]},
+  "fr": {"trimestre": [3, "months"], "trimestres": [3, "months"], "décennie": [10, "years"], "décennies": [10, "years"], "siècle": [100, "years"], "siècles": [100, "years"]},
+  "es": {"trimestre": [3, "months"], "trimestres": [3, "months"], "década": [10, "years"], "décadas": [10, "years"], "siglo": [100, "years"], "siglos": [100, "years"]},
+  "it": {"trimestre": [3, "months"], "trimestri": [3, "months"], "decennio": [10, "years"], "decenni": [10, "years"], "secolo": [100, "years"], "secoli": [100, "years"]},
+  "ru": {"квартал": [3, "months"], "квартала": [3, "months"], "кварталов": [3, "months"], "десятилетие": [10, "years"], "десятилетия": [10, "years"], "десятилетий": [10, "years"], "век": [100, "years"], "века": [100, "years"], "веков": [100, "years"]}
+}

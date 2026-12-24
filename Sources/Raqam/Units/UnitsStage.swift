@@ -14,7 +14,7 @@ extension ParseContext {
             known[text] = .some(unit)
             return unit
         })
-        let recognized = currencyPair(readingProductWords(readingPerArticles(amperes(inches(recognizingCatalogueUnits(currencies))))))
+        let recognized = currencyPair(readingProductWords(readingPerArticles(minutesAfterHours(amperes(inches(recognizingCatalogueUnits(currencies)))))))
         let amounts = moneyBeforeMultipliers(unitExpressions(unmergingSigns(recognized)))
         let runs = preservesAllTokenTypes ? amounts : Self.demotingUnitRuns(amounts)
         return sterlingPounds(rateTokens(unitRanges(demotingBareUnits(settlingMetres(readingMinuteTargets(implicitConverters(feetAndInches(compoundUnitExpressions(sexagesimals(signedUnitExpressions(yieldingDates(runs))))))))))))

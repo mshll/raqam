@@ -279,17 +279,7 @@ extension WordFunctionHandler {
         let (total, picked) = reversed ? (call[1], call[0]) : (call[0], call[1])
         guard let n = UnitWordFunctions.amount(total).decimalValue, let k = UnitWordFunctions.amount(picked).decimalValue, k <= n else { return .none }
         let count = { (value: Decimal) in Int(value.rounded(0, .plain).description) ?? 0 }
-        let size = count(n), picks = count(k)
-        guard picks >= 0, picks <= size else { return .decimal(0) }
-        let steps = ordered ? picks : min(picks, size - picks)
-        var result = Decimal(1)
-        var index = 1
-        while index <= steps, !result.isNaN, !result.isZero {
-            let factor = Decimal(size - index + 1)
-            result = ordered ? result * factor : result * factor / Decimal(index)
-            index += 1
-        }
-        return Arithmetic.result(result)
+        return Arithmetic.result(Combinatorics.selections(of: count(k), from: count(n), ordered: ordered))
     }
 }
 
