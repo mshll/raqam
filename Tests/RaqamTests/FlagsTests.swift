@@ -72,7 +72,7 @@ func keepsAClockNumberAfterADurationPlain(_ expression: String, _ expected: Stri
 // MARK: leadingYearParsing
 
 @Test(arguments: [
-    ("1234 in sci", "1234"), ("1000 // note", "1000"), ("2030 // x", "2,030"), ("2024 March", "2024"), ("2024 Q1", "January 1, 2024"),
+    ("1234 in sci", "1234"), ("1000 // note", "1000"), ("2030 // x", "2,030"), ("2024 March", "2024"), ("2024 Q1", "Jan 1\u{2009}–\u{2009}Mar 31, 2024"),
     ("2024 foo Q3", "January 1, 2024"), ("2024 to date", "2024"), ("5001 foo", "5,001"), ("2024 foo kg", "2,024"), ("2024 rent 500", "500"),
     ("2024 + foo", "2024"), ("2024 x", "2,024"),
 ])

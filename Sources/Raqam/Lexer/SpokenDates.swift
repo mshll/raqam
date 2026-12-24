@@ -5,7 +5,7 @@ import Foundation
 extension Lexer {
     static func readSpokenDates(_ tokens: [Token], _ source: Source, _ setup: Setup) -> [Token] {
         guard setup.readsCalendar else { return tokens }
-        return joinYearWords(joinQuarters(tokens, source, setup), setup)
+        return joinYearWords(turnYearQuarters(joinQuarters(tokens, source, setup), setup), setup)
     }
 
     private static func joinQuarters(_ tokens: [Token], _ source: Source, _ setup: Setup) -> [Token] {
@@ -25,6 +25,24 @@ extension Lexer {
             index += 1
         }
         return result
+    }
+
+    /// `2024 Q1` = `Q1 2024`, each token at the place of the other. A year after a month or another quarter belongs to that (`Q1 2024 Q2`).
+    private static func turnYearQuarters(_ tokens: [Token], _ setup: Setup) -> [Token] {
+        guard tokens.contains(where: isQuarter) else { return tokens }
+        var result = tokens
+        for index in result.indices.dropFirst(2) where isQuarter(result[index]) && result[index - 1].isWhitespace && isYear(result[index - 2]) {
+            let neighbours = [result[..<(index - 2)].last { !$0.isWhitespace }, result[(index + 1)...].first { !$0.isWhitespace }]
+            guard !neighbours.contains(where: { $0.map { isQuarter($0) || isYear($0) || setup.isMonth($0.stringValue) } == true }) else { continue }
+            let (year, quarter) = (result[index - 2], result[index])
+            result[index - 2] = Token(type: quarter.type, subType: quarter.subType, stringValue: quarter.stringValue, range: year.range)
+            result[index] = Token(type: year.type, subType: year.subType, stringValue: year.stringValue, range: quarter.range, metadata: TokenMetadata(value: year.value))
+        }
+        return result
+    }
+
+    private static func isQuarter(_ token: Token) -> Bool {
+        token.type == .wordComment && token.stringValue.count == 2 && "Qq".contains(token.stringValue.first!) && "1234".contains(token.stringValue.last!)
     }
 
     /// The length of the quarter's name a token is, or ends with in Han text (`第一季度`).
