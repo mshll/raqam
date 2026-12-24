@@ -123,6 +123,9 @@ struct PaymentPlan {
         growth = intervals == paymentsPerYear ? interval : Arithmetic.power(interval, intervals / paymentsPerYear)
     }
 
+    /// What 1 paid in at the start becomes.
+    var lumpSumGrowth: Decimal { Arithmetic.power(growth, payments) }
+
     /// What payments of 1 add up to.
     var balancePerPayment: Decimal {
         growth == 1 ? payments : (Arithmetic.power(growth, payments) - 1) / (growth - 1)
@@ -134,8 +137,31 @@ struct RegularSavings {
     private let amount: EvaluationResult
     private let payment: Decimal
     private let plan: PaymentPlan
+    /// What the plan starts with, compounding with the payments.
+    private var start = Decimal(0)
 
     init?(_ call: WordFunctionCall) {
+        guard let (start, rest) = Self.startingAmount(call) else {
+            self.init(regular: call)
+            return
+        }
+        self.init(regular: rest)
+        self.start = start
+    }
+
+    /// The first of two amounts of money and the call without it; a payment after the plan goes first (`$10000 at 7% for 10 years plus $500 a month`).
+    private static func startingAmount(_ call: WordFunctionCall) -> (Decimal, WordFunctionCall)? {
+        let isMoney = { (value: EvaluationResult) in
+            if case .unitRate(let rate) = value.resolved { return rate.ofUnit?.isCurrency == true }
+            return value.unitExpressionValue?.unit.isCurrency == true
+        }
+        guard let start = call[0].resolved.unitExpressionValue, call.values.filter(isMoney).count == 2 else { return nil }
+        var rest = Array(call.arguments.dropFirst())
+        if let last = rest.last, isMoney(last.functionArgument) { rest = [last] + rest.dropLast() }
+        return (start.value, WordFunctionCall(identifier: call.identifier, prototypeExpression: call.prototypeExpression, arguments: rest, token: call.token, evaluator: call.evaluator))
+    }
+
+    private init?(regular call: WordFunctionCall) {
         let period: Decimal?
         switch call[0].resolved {
         case .unitRate(let rate):
@@ -154,7 +180,7 @@ struct RegularSavings {
         self.plan = plan
     }
 
-    var total: EvaluationResult { FinancialTerms.shaped(payment * plan.balancePerPayment, like: amount) }
+    var total: EvaluationResult { FinancialTerms.shaped(start * plan.lumpSumGrowth + payment * plan.balancePerPayment, like: amount) }
     var interest: EvaluationResult { FinancialTerms.shaped(payment * (plan.balancePerPayment - plan.payments), like: amount) }
 }
 

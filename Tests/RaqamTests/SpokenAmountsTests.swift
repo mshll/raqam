@@ -159,6 +159,24 @@ import Testing
     }
 
     @Test(arguments: [
+        ("$10000 plus $500 a month for 10 years at 7%", "$106.639K"), ("start with $10000 and save $500 a month for 10 years at 7%", "$106.639K"),
+        ("$10000 at 7% for 10 years plus $500 a month", "$106.639K"), ("$10000 plus $500 monthly for 10 years at 7%", "$106.639K"),
+        ("$10000 + $500 a month for 10 years at 7%", "$96,542.40"), ("$10000 plus $500 for 10 years at 7%", "$10,983.58"), ("$10000 for 10 years at 7% plus $500", "$20,171.51"),
+        ("2 * $10000 plus $500 a month for 10 years at 7%", "$106.542K"),
+    ])
+    func savingsWithAStartingAmount(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("$200000 loan at 5% for 30 years a month", "$1,073.64"), ("$10000 loan per month for 2 years at 5%", "$438.71"), ("mortgage $200000 at 5% for 30 years per month", "$1,073.64"),
+        ("30 years a month", "30 years/month"),
+    ])
+    func loansAskedByTheMonth(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
         ("2 quarters in months", "6 months"), ("today + 2 quarters", "September 18"), ("2 quarters + 1 month", "7 months"), ("2 decades in years", "20 years"),
         ("2 fortnights in days", "28 days"), ("3 quarters of 80", "60"), ("3 quarters", "3"), ("last quarter", "Oct 1 – Dec 31, 2025"),
     ])

@@ -284,6 +284,13 @@ private let everydayLines: [(language: String, locale: String, line: String, exp
     ("ko", "ko_KR", "대출금 1000000원을 매월 2년 동안 연 5%", "₩43,871"),
     ("zh-Hans", "zh_Hans_CN", "贷款 每月10000元，年利率5%，2年", "¥438.71"),
     ("zh-Hans", "zh_Hans_CN", "房贷10000元 每月 年利率5% 2年", "¥438.71"),
+    ("de", "de_DE", "10000 € plus monatlich 500 € für 10 Jahre zu 7 %", "106,639K €"),
+    ("de", "de_DE", "10000 € und 500 € im Monat für 10 Jahre zu 7 %", "106,639K €"),
+    ("fr", "fr_FR", "10000 € et 500 € par mois pendant 10 ans à 7 %", "106,639K €"),
+    ("es", "es_ES", "10000 € y 500 € al mes durante 10 años al 7 %", "106,639K €"),
+    ("it", "it_IT", "10000 € più 500 € al mese per 10 anni al 7%", "106,639K €"),
+    ("ru", "ru_RU", "10000 ₽ и 500 ₽ в месяц на 10 лет под 7%", "106,639 тыс. ₽"),
+    ("zh-Hans", "zh_Hans_CN", "贷款 10000元 年利率5% 2年 每月还款", "¥438.71"),
 ]
 
 private let neighbouringLines: [(language: String, locale: String, line: String, expected: String)] = [

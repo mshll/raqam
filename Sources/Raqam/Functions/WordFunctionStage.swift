@@ -212,7 +212,7 @@ struct WordFunctionMatcher {
         tokens = signed
         signedNumbers = Set(signs.keys)
         folded.merge(signs) { first, _ in first }
-        tokens = countedNumbers(tokens, sequences) ?? changedPercentages(tokens, sequences) ?? tokens
+        tokens = countedNumbers(tokens, sequences) ?? changedPercentages(tokens, sequences) ?? monthlyLoans(tokens, sequences) ?? tokens
         bracketTypes = Dictionary(tokens.compactMap { token in
             guard token.type == .subexpression else { return nil }
             let part = Self.unwrapped(token)
@@ -247,6 +247,7 @@ struct WordFunctionMatcher {
             }
         }
         let exhausted = attempts >= Self.attemptLimit
+        tokens = SavingsBalance.joined(tokens, context.source)
         // The restored tokens before a converter only grow from one call to the next, so each call reads only the new ones.
         var scanned = 0
         var hasDateOrConverter = false
@@ -365,6 +366,32 @@ struct WordFunctionMatcher {
         let isChange = match.sequence.words.contains { ["change", "difference"].contains($0) }
         let startsWithFrom = match.children.first?.type == .wordComment || split[..<match.first].last { !$0.isWhitespace }?.is(.prepositionWord, .prepositionWordFrom) == true
         return isChange || startsWithFrom ? split : nil
+    }
+
+    /// `a month` after a loan's term or after the word loan asks for the monthly payment, which the phrase means without it (`$200000 loan at 5% for 30
+    /// years a month`, `$10000 loan per month for 2 years at 5%`).
+    private func monthlyLoans(_ tokens: [Token], _ sequences: [PrototypeSequence]) -> [Token]? {
+        let loans = sequences.filter { $0.identifier == .periodicLoanRepayment }
+        guard !loans.isEmpty else { return nil }
+        let isMonth = { (token: Token?) in token?.value?.unitValue?.identifier == .months }
+        let split = tokens.splicing { _, token in
+            guard token.type == .rate, isMonth(token.children.last), let term = token.children.first, term.value?.unitExpressionValue?.unit.unitType == .duration else { return nil }
+            return [term] + token.children.dropFirst().map { $0.isWhitespace ? $0 : $0.asWord }
+        }
+        var monthly = TokenRewrite(split)
+        var index = 0
+        while index < split.count {
+            if split[index].type == .wordComment, index + 4 < split.count, split[index + 2].is(.operator, .divisionOperator), split[index + 4].type == .unit, isMonth(split[index + 4]) {
+                monthly.append(Token(type: .wordComment, stringValue: split[index].stringValue, range: context.source.token(.wordComment, spanning: Array(split[index...index + 4])).range))
+                index += 5
+            } else {
+                monthly.keep(index)
+                index += 1
+            }
+        }
+        guard monthly.tokens.count != tokens.count else { return nil }
+        var trial = self
+        return trial.firstMatch(monthly.tokens, loans) == nil ? nil : monthly.tokens
     }
 
     /// The time of a linear change has no use for the year the dates stage read in the amount after `to` (`time from 2 kg to
