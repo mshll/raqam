@@ -29,6 +29,12 @@ extension WordFunctionHandler {
                 return .unitExpression(UnitExpression(value: UnitConversion.value(inches.value, from: inches.unit, to: unit), unit: unit))
             },
             WordFunctionHandler([.substanceWeightToVolumeConversion]) { call in UnitWordFunctions.substance(call[0], call[1], into: call[2]) },
+            // `12 ft by 14 ft` = 168 ft², `12 by 14 ft`: a side without a unit takes the last one's.
+            WordFunctionHandler([.productOfSides]) { call in
+                guard let unit = call.values.last?.unitExpressionValue?.unit else { return .none }
+                let sides = call.values.map { side in side.unitExpressionValue == nil ? side.decimalValue.map { .unitExpression(UnitExpression(value: $0, unit: unit)) } ?? .none : side }
+                return sides.dropFirst().reduce(sides[0]) { Operation.binary(.multiplicationOperator, $0, $1, in: call.customization) }
+            },
             WordFunctionHandler([.densityOfSubstance]) { call in
                 guard case .substance(let substance) = call[0] else { return .none }
                 return .unitRate(UnitRate(value: substance.value, ofUnit: UnitIdentifier.grams.unit, perUnit: UnitIdentifier.cubicCentimeters.unit))

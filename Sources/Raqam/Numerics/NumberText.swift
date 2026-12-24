@@ -68,6 +68,7 @@ extension ResultFormatter {
     func decimalText(_ value: Decimal, currencyScalars: ScalarSystem? = nil, scientific: Bool = false, dp: Int? = nil, minimumFractionDigits: Int? = nil) -> String? {
         let rounded = value.rounded(35, .plain)
         if rounded.isNaN { return nil }
+        if let namedScale { return scalarText(rounded, system: currencyScalars ?? scalarSystem(currency: false), fractionDigits: 3, scale: namedScale) }
         switch scientific ? .scientific : style(of: rounded, currency: currencyScalars != nil) {
         case .plain: return plainText(rounded, dp: dp, minimumFractionDigits: minimumFractionDigits)
         case .scalar: return scalarText(rounded, system: scalarSystem(currency: false), fractionDigits: preferences.dp)
@@ -95,8 +96,22 @@ extension ResultFormatter {
         return NumberFormat(locale: locale.identifier, grouping: !preferences.thousandsSeparatorDisabled, roundingMode: .halfUp, maximumFractionDigits: maximum, minimumFractionDigits: minimum).string(value)
     }
 
-    func scalarText(_ value: Decimal, system: ScalarSystem, fractionDigits: Int) -> String {
-        let (name, scale) = Self.scalarMagnitudes.first { value.magnitude >= $0.scale } ?? ("thousand", 1000)
+    /// The scale a line ends in after a conversion word, for a number or money (`$1.2bn in millions` = $1,200M).
+    func namedScale(of result: EvaluationResult) -> Decimal? {
+        switch result {
+        case .decimal: break
+        case .unitExpression(let expression) where expression.unit.isCurrency: break
+        default: return nil
+        }
+        guard let tokens = tokens?.tokens, let last = tokens.lastIndex(where: { !$0.isWhitespace }), tokens[last].type == .wordComment,
+              let link = tokens[..<last].last(where: { !$0.isWhitespace }), link.type == .wordComment else { return nil }
+        let vocabulary = Vocabulary.current(locale: locale)
+        guard vocabulary.fixture(link.stringValue[...])?.type == .converterSymbol, let scale = vocabulary.scale(tokens[last].stringValue) else { return nil }
+        return Self.scalarMagnitudes.contains { $0.scale == scale } ? scale : nil
+    }
+
+    func scalarText(_ value: Decimal, system: ScalarSystem, fractionDigits: Int, scale: Decimal? = nil) -> String {
+        let (name, scale) = Self.scalarMagnitudes.first { magnitude in scale.map { $0 == magnitude.scale } ?? (value.magnitude >= magnitude.scale) } ?? ("thousand", 1000)
         return NumberFormat(locale: locale.identifier, maximumFractionDigits: fractionDigits).string(value / scale) + (Self.scalarSymbols[system]?[name] ?? "")
     }
 

@@ -46,7 +46,7 @@ enum ParseStage: CaseIterable {
         case .converters: context.converters(tokens)
         case .wordFunctions: context.convertingDistances(context.unixTimestamps(context.reopeningCommentArguments(tokens) { context.withUnitWords($0, context.wordFunctions) }))
         case .variables: context.currencyVariableAmounts(context.unitDeclarations(context.variables(tokens)))
-        case .operators: context.ordinalLabels(context.cadenceTokens(context.restoringClockNumbers(context.operators(tokens))))
+        case .operators: context.ordinalLabels(context.cadenceTokens(context.restoringClockNumbers(context.sharingDimensions(context.operators(tokens)))))
         }
     }
 

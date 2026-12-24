@@ -10,6 +10,8 @@ extension WordFunctionHandler {
     static var general: [WordFunctionHandler] {
         [
             WordFunctionHandler([.halfOf]) { call in Operation.binary(.divisionOperator, call[0], .decimal(2), in: call.customization) },
+            WordFunctionHandler([.amountIncreasedByAmount]) { call in Operation.binary(.additionOperator, call[0], call[1], in: call.customization) },
+            WordFunctionHandler([.amountDecreasedByAmount]) { call in Operation.binary(.subtractionOperator, call[0], call[1], in: call.customization) },
             WordFunctionHandler([.dividedBy]) { call in byFraction(call) ? .none : Operation.binary(.divisionOperator, call[0], call[1], in: call.customization) },
             WordFunctionHandler([.multipliedBy]) { call in byFraction(call) ? .none : Operation.binary(.multiplicationOperator, call[0], call[1], in: call.customization) },
             WordFunctionHandler([.toThePowerOf]) { call in Operation.binary(.powerOperator, call[0], call[1], in: call.customization) },

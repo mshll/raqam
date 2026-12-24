@@ -15,6 +15,7 @@ calculator.calculate("20% off $80 plus 8% tax").stringValue   // $69.12
 | `2 cups of sugar in grams` | 400.0233902742 g |
 | `$20 an hour for 8 hours` | $160.00 |
 | `$500 at 7% a year for 10 years` | $983.58 |
+| `$500 a month for 10 years at 7%` | $86,542.40 |
 | `monthly payment on $200000 at 6% for 30 years` | $1,199.10 |
 | `download 4 GB at 100 Mbps` | 5 min 20 s |
 | `255 in hex` | 0xFF |

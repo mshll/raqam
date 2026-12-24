@@ -383,6 +383,7 @@ public enum FunctionIdentifier: String, CaseIterable, Hashable, Sendable, Decoda
     case timeSavedAtMultiplier
     case timeAtMultiplier
     case powerAtRotation
+    case regularSavingsForGoal
     case presentValue
     case returnOnInvestmentAfter
     case returnOnInvestment
@@ -395,6 +396,7 @@ public enum FunctionIdentifier: String, CaseIterable, Hashable, Sendable, Decoda
     case compoundInterestSansPrincipal
     case compoundInterestCompoundingOverPeriod
     case compoundInterest
+    case priceAtPackPrice
     case incomeTax
     case incomeAfterTax
     case effectiveTaxRate
@@ -446,6 +448,9 @@ public enum FunctionIdentifier: String, CaseIterable, Hashable, Sendable, Decoda
     case isLeapYear
     case timespanBeforeNow
     case timespanFromNow
+    case amountIncreasedByAmount
+    case amountDecreasedByAmount
+    case productOfSides
     case unknown
 }
 

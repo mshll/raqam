@@ -895,3 +895,18 @@ func statisticsTakeRates(_ expression: String, _ expected: String) {
         #expect(missed.map(\.expression) == [])
     }
 }
+
+/// A sign word right before a number melts into it (ru `прибавить 50 на __percentage` compiles to `50 на __percentage`), and the phrase then matches
+/// lines without that word.
+@Test(arguments: [("en", "en_US"), ("de", "de_DE"), ("fr", "fr_FR"), ("es", "es_ES"), ("it", "it_IT"), ("ru", "ru_RU"), ("ja", "ja_JP"), ("ko", "ko_KR"), ("zh-Hans", "zh_Hans_CN")])
+func phrasesKeepTheirSignWords(_ language: String, _ locale: String) {
+    StaticResources.$taskLanguage.withValue(language) {
+        let customization = EngineCustomization.notepad.convertTo(locale: Locale(identifier: locale))
+        let phrases = StaticResources.decode([String: [String]].self, "functions", in: language).values.joined()
+        let melted = phrases.filter { phrase in
+            let context = ParseContext(source: Source(phrase), customization: customization, variables: VariableList(), commenting: .none, vocabulary: .current(locale: customization.locale))
+            return Lexer.lexicalTokens(context, Lexer.Setup(context)).contains { $0.type == .number && $0.stringValue.contains(" ") && $0.stringValue.contains(where: \.isLetter) }
+        }
+        #expect(melted.isEmpty, "\(melted.prefix(5))")
+    }
+}

@@ -43,10 +43,21 @@ extension WordFunctionHandler {
                 } ?? .none
             },
             WordFunctionHandler([.compoundInterest, .compoundInterestCompoundingOverPeriod]) { call in
-                FinancialTerms(call).map { $0.shaped(Finance.compound($0, interestOnly: false)) } ?? .none
+                RegularSavings(call)?.total ?? FinancialTerms(call).map { $0.shaped(Finance.compound($0, interestOnly: false)) } ?? .none
             },
             WordFunctionHandler([.compoundInterestSansPrincipal, .compoundInterestSansPrincipalCompoundingOverPeriod]) { call in
-                FinancialTerms(call).map { $0.shaped(Finance.compound($0, interestOnly: true)) } ?? .none
+                RegularSavings(call)?.interest ?? FinancialTerms(call).map { $0.shaped(Finance.compound($0, interestOnly: true)) } ?? .none
+            },
+            WordFunctionHandler([.regularSavingsForGoal]) { call in
+                guard let goal = call.arguments.first(where: Finance.isAmount)?.functionArgument, let value = goal.decimalValue,
+                      let period = call.arguments.lazy.compactMap({ Finance.paymentsPerYear($0.matchedToken) }).first,
+                      let plan = PaymentPlan(call, paymentsPerYear: period), plan.payments > 0 else { return .none }
+                return FinancialTerms.shaped(value / plan.balancePerPayment, like: goal)
+            },
+            WordFunctionHandler([.priceAtPackPrice]) { call in
+                let counts = call.values.filter { $0.unitExpressionValue == nil }.compactMap(\.decimalValue)
+                guard let price = call.values.lazy.compactMap(\.unitExpressionValue).first, price.unit.isCurrency, counts.count == 2, counts[1] > 0 else { return .none }
+                return .unitExpression(UnitExpression(value: counts[0] * price.value / counts[1], unit: price.unit))
             },
         ]
     }
@@ -96,6 +107,57 @@ struct FinancialTerms {
     }
 }
 
+/// Equal payments at the end of every period at a yearly rate. Interest compounds with every payment unless the phrase names another interval.
+struct PaymentPlan {
+    let payments: Decimal
+    private let growth: Decimal
+
+    /// Without a rate the payments earn nothing.
+    init?(_ call: WordFunctionCall, paymentsPerYear: Decimal) {
+        guard let years = call.arguments.lazy.compactMap(Finance.term).first else { return nil }
+        payments = paymentsPerYear * years
+        let rate = call.values.lazy.compactMap(Finance.yearlyRate).first?.rate ?? 0
+        let named = call.identifier == .compoundInterest || call.identifier == .compoundInterestSansPrincipal ? nil : call.arguments.last.flatMap { Finance.compounding($0.matchedToken) }
+        let intervals = named.map { Decimal(floatLiteral: Finance.compoundingsPerYear[$0]) } ?? paymentsPerYear
+        let interval = 1 + rate / intervals
+        growth = intervals == paymentsPerYear ? interval : Arithmetic.power(interval, intervals / paymentsPerYear)
+    }
+
+    /// What payments of 1 add up to.
+    var balancePerPayment: Decimal {
+        growth == 1 ? payments : (Arithmetic.power(growth, payments) - 1) / (growth - 1)
+    }
+}
+
+/// `$500 a month for 10 years at 7%` = $86,542.40, `$500 monthly`, de `monatlich 500 €`.
+struct RegularSavings {
+    private let amount: EvaluationResult
+    private let payment: Decimal
+    private let plan: PaymentPlan
+
+    init?(_ call: WordFunctionCall) {
+        let period: Decimal?
+        switch call[0].resolved {
+        case .unitRate(let rate):
+            guard let unit = rate.ofUnit, unit.isCurrency else { return nil }
+            (amount, payment, period) = (.unitExpression(UnitExpression(value: rate.value, unit: unit)), rate.value, Finance.unitsPerYear[rate.perUnit.identifier])
+        case .decimalRate(let rate): (amount, payment, period) = (.decimal(rate.value), rate.value, Finance.unitsPerYear[rate.perUnit.identifier])
+        default:
+            // The period is beside the amount, a named compounding interval ends the phrase. Before the amount of an interest it asks for the average
+            // (`monthly interest on $1000`).
+            let pair = call.arguments.prefix(2)
+            let asksForTotal = [.compoundInterest, .compoundInterestCompoundingOverPeriod].contains(call.identifier)
+            guard call.arguments.count > 3, asksForTotal || Finance.isAmount(call.arguments[0]), let sum = pair.first(where: Finance.isAmount)?.functionArgument, let number = sum.decimalValue else { return nil }
+            (amount, payment, period) = (sum, number, pair.lazy.compactMap { Finance.paymentsPerYear($0.matchedToken) }.first)
+        }
+        guard let period, let plan = PaymentPlan(call, paymentsPerYear: period) else { return nil }
+        self.plan = plan
+    }
+
+    var total: EvaluationResult { FinancialTerms.shaped(payment * plan.balancePerPayment, like: amount) }
+    var interest: EvaluationResult { FinancialTerms.shaped(payment * (plan.balancePerPayment - plan.payments), like: amount) }
+}
+
 /// The arithmetic of the financial functions; the order of operations decides the last digits.
 enum Finance {
     static let monthly = 3
@@ -143,13 +205,14 @@ enum Finance {
     }
 
     static func investmentRequired(_ income: Decimal, _ rate: Decimal, per unit: RaqamUnit) -> Decimal? {
-        let factors: [UnitIdentifier: Decimal] = [
-            .years: Decimal(floatLiteral: 1.0), .months: Decimal(floatLiteral: 12.0), .weeks: Decimal(floatLiteral: 52.1775),
-            .days: Decimal(floatLiteral: 365.0), .hours: Decimal(floatLiteral: 8765.82), .minutes: Decimal(floatLiteral: 525949.2),
-            .seconds: Decimal(31556952),
-        ]
-        return factors[unit.identifier].map { income / (rate / $0) }
+        unitsPerYear[unit.identifier].map { income / (rate / $0) }
     }
+
+    static let unitsPerYear: [UnitIdentifier: Decimal] = [
+        .years: Decimal(floatLiteral: 1.0), .months: Decimal(floatLiteral: 12.0), .weeks: Decimal(floatLiteral: 52.1775),
+        .days: Decimal(floatLiteral: 365.0), .hours: Decimal(floatLiteral: 8765.82), .minutes: Decimal(floatLiteral: 525949.2),
+        .seconds: Decimal(31556952),
+    ]
 
     static func rate(_ value: EvaluationResult) -> Decimal? {
         if case .percentage(let percentage) = value.resolved { return percentage.decimalValue }
@@ -214,6 +277,11 @@ enum Finance {
     static func period(_ token: Token) -> Int? {
         let words: [TokenSubType] = [.periodWordHourly, .periodWordDaily, .periodWordWeekly, .periodWordMonthly, .periodWordQuarterly, .periodWordYearly]
         return token.type == .periodicity ? words.firstIndex(of: token.subType) : nil
+    }
+
+    /// The payments in a year of a `__period` word or a time unit (`monthly`, `a month`).
+    static func paymentsPerYear(_ token: Token) -> Decimal? {
+        period(token).map { Decimal(floatLiteral: periodsPerYear[$0]) } ?? (token.type == .unit ? token.value?.unitValue.flatMap { unitsPerYear[$0.identifier] } : nil)
     }
 
     /// A compounding word: its index in `compoundingsPerYear` (a day or month unit also counts).

@@ -2,7 +2,8 @@ import Foundation
 
 extension Engine {
     func format(_ result: EvaluationResult, tokens: TokenList?, preferences: FormattingPreferences?) -> CalculationResult {
-        let formatter = ResultFormatter(customization: customization, preferences: preferences ?? FormattingPreferences(), tokens: tokens)
+        var formatter = ResultFormatter(customization: customization, preferences: preferences ?? FormattingPreferences(), tokens: tokens)
+        formatter.namedScale = formatter.namedScale(of: result)
         let (formatted, text) = formatter.format(result)
         return CalculationResult(evaluationResult: formatted, stringValue: formatter.preferences.disableFormatting ? "" : text, parsedExpression: tokens)
     }
@@ -14,13 +15,15 @@ struct ResultFormatter {
     let customization: EngineCustomization
     let preferences: FormattingPreferences
     var tokens: TokenList?
+    /// The thousands, millions or billions the line asks to be shown in.
+    var namedScale: Decimal?
 
     var locale: Locale { customization.locale }
 
     func format(_ result: EvaluationResult) -> (EvaluationResult, String) {
         switch result {
         case .decimal(let value):
-            if value.isInteger && 0 <= value && value < 1000 {
+            if value.isInteger && 0 <= value && value < 1000 && namedScale == nil {
                 return (result, locale.numberingSystem == .latin ? String(NSDecimalNumber(decimal: value).intValue) : plainText(value, minimumFractionDigits: 0))
             }
             guard let text = decimalText(value) else { return (.error(.Infinity), Self.infinityText) }

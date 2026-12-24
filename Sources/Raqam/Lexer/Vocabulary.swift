@@ -155,6 +155,11 @@ final class Vocabulary: Sendable {
         scaleWords[word.lowercased()]
     }
 
+    /// The size of a scale word alone: `millions`, `mln`, `thousand`.
+    func scale(_ word: String) -> Decimal? {
+        scaleWord(word).map { Decimal(sign: .plus, exponent: $0, significand: 1) } ?? numberWord(word[...])
+    }
+
     private struct ScalarSets: Decodable {
         struct Set: Decodable {
             let system: String

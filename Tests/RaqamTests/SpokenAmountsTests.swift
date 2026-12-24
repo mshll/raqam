@@ -108,7 +108,7 @@ import Testing
     }
 
     @Test(arguments: [
-        ("first quarter of 2024", "Q1 2024"), ("2nd quarter 2024", "Q2 2024"), ("second quarter", "Q2"), ("days in the third quarter of 2024", "days in Q3 2024"), ("days in fourth quarter of 2024", "days in Q4 2024"),
+        ("first quarter of 2024", "Q1 2024"), ("2nd quarter 2024", "Q2 2024"), ("second quarter", "Q2"), ("2024 Q1", "Q1 2024"), ("days in 2024 Q3", "days in Q3 2024"), ("Q3 2024 - 2024 Q1", "Q3 2024 - Q1 2024"), ("days in the third quarter of 2024", "days in Q3 2024"), ("days in fourth quarter of 2024", "days in Q4 2024"),
     ])
     func quarters(line: String, written: String) {
         #expect(value(line) == value(written))
@@ -117,6 +117,35 @@ import Testing
 
     @Test(arguments: [("a quarter of 90", "22.5"), ("three quarters of 80", "60"), ("first quarter mile", ""), ("first quarter of an hour", "")])
     func quartersOfOtherThings(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("12 x 14 ft in sq ft", "168 ft²"), ("6x8 ft in square feet", "48 ft²"), ("3 x 4 x 5 m in litres", "60,000 L"), ("room 3 x 4 m in m2", "12 m²"),
+        ("2 x 3 m", "6 m"), ("2 x 3 m in cm", "600 cm"), ("5 + 3 x 4 m in m2", "Error: incompatible units"),
+    ])
+    func sidesWithOneUnit(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test(arguments: [
+        ("$1.2bn in millions", "$1,200M"), ("1.2 billion in millions", "1,200M"), ("$450k in millions", "$0.45M"), ("1.5 million in thousands", "1,500k"), ("500 in thousands", "0.5k"),
+        ("5 millions", "5M"), ("5 km in thousands", "5 km"), ("$1.2bn", "$1.2B"),
+    ])
+    func namedScales(line: String, expected: String) {
+        #expect(value(line) == expected)
+    }
+
+    @Test func aNamedScaleKeepsTheAmount() {
+        #expect(calculator.calculate("$1.2bn in millions").evaluationResult.unitExpressionValue?.value == 1_200_000_000)
+    }
+
+    @Test(arguments: [
+        ("$500 a month for 10 years at 7%", "$86,542.40"), ("interest on $500 a month for 10 years at 7%", "$26,542.40"), ("$500 a month for 10 years at 0%", "$60,000.00"),
+        ("$20 a month for 1 year at 20% discount", "$192.00"), ("12 cans at 3 for $5", "$20.00"), ("12 cans at $5 for 3 days", "$60.00"), ("3 for $5", "$5.00"),
+        ("12 ft by 14 ft", "168 ft²"), ("10 by 12 by 8 ft", "960 ft³"), ("increase 5 ft by 3 ft", "8 feet"), ("reduce 12 ft by 2 ft", "10 feet"), ("reduce $500 by 10%", "$450.00"),
+    ])
+    func amountsWithAPlan(line: String, expected: String) {
         #expect(value(line) == expected)
     }
 
