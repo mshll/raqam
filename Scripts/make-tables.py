@@ -36,7 +36,7 @@ import case_forms
 import unit_names
 
 ROOT = Path(__file__).resolve().parent.parent
-RESOURCES = ROOT / "Sources/Raqam/Resources"
+RESOURCES = ROOT / "Sources/Raqam/Data"
 CACHE = Path(os.environ.get("RAQAM_TABLES_CACHE", Path.home() / ".cache/raqam-tables"))
 
 LANGUAGES = ["de", "en", "es", "fr", "it", "ja", "ko", "ru", "zh-Hans"]

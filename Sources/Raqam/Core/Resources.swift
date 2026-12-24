@@ -6,7 +6,7 @@ enum StaticResources {
 
     static let tables = "tables"
 
-    private static let root = Bundle.module.resourceURL!.appendingPathComponent("Resources")
+    private static let root = Bundle.module.resourceURL!.appendingPathComponent("Data")
     private static let cache = Mutex<[String: Any]>([:])
 
     /// A vocabulary language for the current task only, so localized tests do not race over the process-wide override.

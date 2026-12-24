@@ -68,8 +68,8 @@ swift test
 | `Sources/Raqam/Lexer`, `Parser`, `Evaluator` | text to tokens, tokens to an expression, expression to a value |
 | `Sources/Raqam/Units`, `Currency`, `Datetime`, `Places`, `Functions` | one kind of value or phrase each |
 | `Sources/Raqam/Sheet` | lines that refer to each other |
-| `Sources/Raqam/Resources/<language>` | words, unit names and phrases of a language |
-| `Sources/Raqam/Resources/tables` | cities, rates, taxes, time zones, written by `Scripts/make-tables.py` |
+| `Sources/Raqam/Data/<language>` | words, unit names and phrases of a language |
+| `Sources/Raqam/Data/tables` | cities, rates, taxes, time zones, written by `Scripts/make-tables.py` |
 
 To teach it a phrase, add it to `functions.json` of the language: `__percentage`, `__timespan` and other placeholders stand for values, any number stands for a number or an amount.
 

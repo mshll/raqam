@@ -21,3 +21,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift test
+      - run: xcodebuild build -quiet -scheme raqam -destination 'generic/platform=iOS Simulator'

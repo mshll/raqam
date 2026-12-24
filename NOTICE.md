@@ -8,7 +8,7 @@ Additional term under section 7(b) of that licence: every copy of Raqam, and eve
 
 ## Data
 
-The tables in `Sources/Raqam/Resources/tables` (except `scalars.json`, `scales.json` and `spans.json`) and the `cities.json`, `countries.json` and `currencies.json` of each language are written by `Scripts/make-tables.py` from the sources below. The data has been selected, renamed and converted.
+The tables in `Sources/Raqam/Data/tables` (except `scalars.json`, `scales.json` and `spans.json`) and the `cities.json`, `countries.json` and `currencies.json` of each language are written by `Scripts/make-tables.py` from the sources below. The data has been selected, renamed and converted.
 
 | Source | Used for | Licence |
 |---|---|---|

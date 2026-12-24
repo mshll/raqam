@@ -11,7 +11,7 @@ let package = Package(
     targets: [
         .target(
             name: "Raqam",
-            resources: [.copy("Resources")]
+            resources: [.copy("Data")]
         ),
         .testTarget(
             name: "RaqamTests",
