@@ -307,17 +307,22 @@ extension ParseContext {
     func minutesAfterHours(_ tokens: [Token]) -> [Token] {
         let isHours = { (token: Token) in token.type == .unit && token.value?.unitValue?.identifier == .hours }
         guard tokens.contains(where: isHours) else { return tokens }
+        let last = tokens.lastIndex { !$0.isWhitespace }
         return tokens.splicing { index, token in
             guard token.is(.number, .decimalNumber), index >= 3, tokens[index - 1].isWhitespace, isHours(tokens[index - 2]), token.stringValue.utf8.count <= 2,
                   let minutes = Int(token.stringValue), minutes < 60, let count = tokens[..<(index - 2)].lastIndex(where: { !$0.isWhitespace }),
                   tokens[count].type == .number, tokens[count].value?.decimalValue?.isInteger == true,
-                  tokens[(index + 1)...].first(where: { !$0.isWhitespace }).map({ Self.amountEnds.contains($0.type) || $0.type == .converterSymbol }) ?? true else { return nil }
+                  tokens[(index + 1)...].firstIndex(where: { !$0.isWhitespace }).map({ next in
+                      let type = tokens[next].type
+                      return Self.amountEnds.contains(type) || type == .converterSymbol || next == last && Self.lineEnds.contains(tokens[next].stringValue)
+                  }) ?? true else { return nil }
             let end = Token.Range(location: token.range.upperBound, length: 0)
             return [token, Token(type: .unit, stringValue: "min", range: end, metadata: TokenMetadata(value: .unit(UnitIdentifier.minutes.unit)))]
         }
     }
 
     private static let amountEnds: TokenTypes = [.operator, .bracket, .comma, .semicolon, .equals, .conjunctionWord]
+    private static let lineEnds: Set = [".", "?", "="]
 
     /// A number or fraction (`1/2 in`, `1 1/2 in`) that no currency symbol, colon, dash, slash or month before it makes money, a clock time
     /// or a date.

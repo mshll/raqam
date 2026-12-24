@@ -186,6 +186,7 @@ import Testing
 
     @Test(arguments: [
         ("2h 30", "2 hours 30 min"), ("1h 5 + 2h 30", "3 hours 35 min"), ("2h 30 in minutes", "150 min"), ("8h 30 * $20", "$170.00"), ("1h 90", "1 hour"), ("3 hours 500", "3 hours"),
+        ("2h 30 + 1h 15 =", "3 hours 45 min"), ("2h 30?", "2 hours 30 min"), ("2h 30.", "2 hours 30 min"), ("1h 15 = 5", "5"), ("1h 15 =", ""), ("5 hours 20 people", "5 hours"),
     ])
     func minutesAfterHours(line: String, expected: String) {
         #expect(value(line) == expected)
