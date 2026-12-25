@@ -119,12 +119,15 @@ enum Laptimes {
     }
 
     /// A laptime moves a date as a duration and keeps its type (`5pm + 1:30:00` = 6:30 PM, `1:30:00 - 5pm` = 3:30 PM); before
-    /// `+` it adds the clock's time of day instead (`1:30:00 + 5pm` = 18:30:00); `to` gives the right side.
+    /// `+`, or before `-` and a time written `H:MM`, it takes the clock's time of day instead (`1:30:00 + 5pm` = 18:30:00, `2:15:30 - 1:30`
+    /// = 00:45:30); `to` gives the right side.
     private static func withDate(_ lhs: EvaluationResult, _ operation: TokenSubType, _ rhs: EvaluationResult, now: Date) -> EvaluationResult? {
         switch (lhs, operation, rhs) {
         case (.date, .reverseSubtractionOperator, .laptime), (.laptime, .reverseSubtractionOperator, .date),
              (.decimal, .reverseSubtractionOperator, .laptime), (.laptime, .reverseSubtractionOperator, .decimal): return rhs
         case (.date(let stamp), .additionOperator, .laptime(let laptime)): return moved(stamp, by: seconds(laptime))
+        case (.laptime(let laptime), .subtractionOperator, .date(let stamp)) where stamp.isHoursAndMinutes && seconds(laptime) >= timeOfDay(stamp):
+            return .laptime(Self.laptime(seconds(laptime) - timeOfDay(stamp), now: now))
         case (.date(let stamp), .subtractionOperator, .laptime(let laptime)), (.laptime(let laptime), .subtractionOperator, .date(let stamp)):
             return moved(stamp, by: -seconds(laptime))
         case (.laptime(let laptime), .additionOperator, .date(let stamp)):

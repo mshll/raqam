@@ -152,3 +152,7 @@ private func expect(_ answers: KeyValuePairs<String, String>, sourceLocation: So
         "0x10 + 1e30": "0x10", "1e30 - 0x10": "0x0", "1e30 + 0x10": "0x10", "18446744073709551615 - 0x1": "0xFFFFFFFFFFFFFFFE", "-0x10": "-16", "0x1F + 1": "0x20",
     ])
 }
+
+@Test func lengthsOfTimeWithSecondsAddToThoseWithout() {
+    expect(["1:30 + 0:45 + 2:15:30": "04:30:30", "1:30 + 0:45 - 0:15:30": "01:59:30", "2:15:30 - 1:30": "00:45:30", "2:15:30 + 1:30 - 0:45": "03:00:30"])
+}

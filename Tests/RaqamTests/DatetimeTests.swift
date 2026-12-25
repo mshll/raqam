@@ -467,7 +467,7 @@ func convertsOtherValuesToTimestampsAndISO(_ expression: String, _ expected: Str
 }
 
 @Test(arguments: [
-    ("5pm + 1:30:00", "6:30 PM"), ("1:30:00 + 5pm", "18:30:00"), ("1:30:00 - 5pm", "3:30 PM"), ("23:59:00 - 7:30", "Yesterday at 7:31 AM"),
+    ("5pm + 1:30:00", "6:30 PM"), ("1:30:00 + 5pm", "18:30:00"), ("1:30:00 - 5pm", "3:30 PM"), ("23:59:00 - 7:30", "16:29:00"),
     ("5pm to 1:30:00", "01:30:00"), ("1:30:00 to 5pm", "5:00 PM"), ("17:45 to 19:59:59", "19:59:59"), ("5 to 2:05:30", "02:05:30"),
     ("1:30:00 + today", ""), ("Wednesday at 8:59:30", "March 25, 2026 at 8:59 AM"), ("8:59:30 on thurs", "Thursday 8:59 AM"), ("Wednesday 8:59:30", "08:59:30"),
 ])
@@ -1902,11 +1902,11 @@ func movedClocksSubtractAsStored(_ expression: String, _ expected: String) {
     #expect(value(expression) == expected)
 }
 
-/// Two dates or times of day have no sum; two times written `H:MM` still add as lengths of time.
+/// Two dates or times of day have no sum; a time written `H:MM` still adds as a length of time.
 @Test(arguments: [
-    ("5pm + 1am", ""), ("March 4 2024 + March 5 2024", ""), ("today + tomorrow", ""), ("today + 5pm", ""), ("4:30 + 5pm", ""), ("(5pm + 1am) + 3", ""),
+    ("5pm + 1am", ""), ("March 4 2024 + March 5 2024", ""), ("today + tomorrow", ""), ("today + 5pm", ""), ("(5pm + 1am) + 3", ""),
     ("5pm + 3pm + 1 hour", ""), ("time in Tokyo + 5pm", ""),
-    ("4:30 + 0:45", "5 hours 15 min"), ("4:30 + 0:45 + 1 hour", "6 hours 15 min"),
+    ("4:30 + 5pm", "9:30 PM"), ("5pm + 4:30", "9:30 PM"), ("4:30 + 0:45", "5 hours 15 min"), ("4:30 + 0:45 + 1 hour", "6 hours 15 min"),
     ("5pm + 1 hour", "6:00 PM"), ("5pm + 1:30:00", "6:30 PM"), ("today + 2 days", "March 20"), ("5pm - 1am", "16 hours"), ("5pm 3pm", "3:00 PM"),
 ])
 func datesHaveNoSum(_ expression: String, _ expected: String) {
@@ -1988,7 +1988,7 @@ func unpaddedSlashDatesFollowTheLocale(_ identifier: String, _ either: String, _
     ("2 h 30 min + 0:45", "3 hours 15 min"), ("2 h 30 min - 1:30", "1 hour"), ("1 hour 20 minutes - 1:30", "-10 min"), ("1:30 + 1:30 + 1:30", "4 hours 30 min"),
     ("1:30 + 1:30 + 1:30 + 1:30", "6 hours"), ("3 days + 90 min + 0:45", "3 days 2 hours 15 min"), ("(9am to 5pm) - 0:30", "7 hours 30 min"), ("2 h 30 min + 1:30 + 3 days", "3 days 4 hours"), ("3h11m - 3:11", "0 hours"), ("1h30m - 1:30", "0 hours"),
     ("2 hours + 0:45", "2:45 AM"), ("90 min + 90 min + 0:45", "3:45 AM"), ("0:45 + 2 h 30 min", "3:15 AM"), ("1:30 - 0:45 - 0:15", "1:00 AM"),
-    ("5pm + 1am", ""), ("1:30 + 1:30 + 5pm", ""), ("2 h 30 min + noon", ""),
+    ("5pm + 1am", ""), ("1:30 + 1:30 + 5pm", "8:00 PM"), ("2 h 30 min + noon", "2:30 PM"), ("1h30m + 9:30am", "11:00 AM"), ("1:30 + noon", "1:30 PM"), ("1 week 2 days + March 3", "March 12"), ("2 h 30 min - noon", ""),
 ])
 func readsHoursAndMinutesAfterATimespanAsALength(_ expression: String, _ expected: String) {
     #expect(value(expression) == expected)

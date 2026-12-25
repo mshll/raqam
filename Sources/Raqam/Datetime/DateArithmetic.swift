@@ -70,7 +70,9 @@ extension OperandPair {
                 operation == .reverseSubtractionOperator ? lhs : DateConversion.toTimespan(rhs, now: customization.clock()).flatMap { DateArithmetic.date(lhs, operation, $0, in: customization) }
             },
             OperandPair(lhs: .timespan, rhs: .date) { operation, lhs, rhs, customization in
-                operation == .reverseSubtractionOperator ? rhs : DateArithmetic.timespan(lhs, operation, clock: rhs, now: customization.clock()) ?? EvaluationResult.none
+                if operation == .reverseSubtractionOperator { return rhs }
+                return DateArithmetic.timespan(lhs, operation, clock: rhs, now: customization.clock())
+                    ?? (operation == .additionOperator ? DateArithmetic.date(rhs, operation, lhs, in: customization) : nil) ?? EvaluationResult.none
             },
             OperandPair(lhs: .date, rhs: .decimal) { operation, lhs, rhs, customization in DateArithmetic.date(lhs, operation, number: rhs) },
             OperandPair(lhs: .date, rhs: .percentage) { operation, _, rhs, customization in
@@ -247,6 +249,8 @@ enum DateArithmetic {
             return .timespan(Timespan(dateComponents: DateComponents(second: secondsIntoDay(first) + secondsIntoDay(second))))
         case .additionOperator where second.isHoursAndMinutes && first.hasClockTime:
             return .date(first.with(date: first.date.addingTimeInterval(TimeInterval(secondsIntoDay(second))), type: first.type))
+        case .additionOperator where first.isHoursAndMinutes && second.hasClockTime:
+            return dates(rhs, operation, lhs)
         case .multiplicationOperator, .divisionOperator:
             // `5pm * 3pm` is nothing; a date times a number is a silent error (`5pm * 2`).
             return EvaluationResult.none
@@ -256,7 +260,7 @@ enum DateArithmetic {
     }
 
     /// A time written `H:MM` after a timespan is a length of time (`2 h 30 min + 0:45` = 3 hours 15 min, `(9am to 5pm) - 0:30` = 7 hours
-    /// 30 min, `1:30 + 1:30 + 1:30` = 4 hours 30 min); any other date gives no answer.
+    /// 30 min, `1:30 + 1:30 + 1:30` = 4 hours 30 min); a sum with any other date moves the date (`2 h 30 min + noon` = 2:30 PM).
     static func timespan(_ lhs: EvaluationResult, _ operation: TokenSubType, clock rhs: EvaluationResult, now: Date) -> EvaluationResult? {
         length(rhs).flatMap { timespans(lhs, operation, $0, now: now) }
     }

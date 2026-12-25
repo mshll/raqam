@@ -900,9 +900,7 @@ struct Evaluator {
         }), case .operand(let first) = items[index], case .operation(let sign, let signToken) = items[index + 1], case .operand(let second) = items[index + 2],
             !second.followsWord, let token = first.token, let last = second.token, isBeside(signToken, token) else { return items }
         let before = Array(items[..<index]), rest = Array(items[(index + 3)...])
-        let isDuration = { (operand: Operand) in
-            OperandKind(operand.result) == .timespan || operand.result.unitExpressionValue?.unit.identifier.unitType == .duration
-        }
+        let isDuration = { (operand: Operand) in Laptimes.durationSeconds(operand.result) != nil }
         let operand = { (items: [Item]) -> Operand? in items.lazy.compactMap { if case .operand(let operand) = $0 { operand } else { nil } }.first }
         if let shifted = operand(before.reversed()), isDuration(shifted) { return items }
         guard case .operation(let next, let nextToken)? = rest.first else {
