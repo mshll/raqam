@@ -197,3 +197,8 @@ func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ averag
     #expect(sheet("1.001 KWD\n2.002 KWD").quickAverage?.stringValue == "1.502 KWD")
     expect(["10 KWD / 4": "2.500 KWD", "1.2345 OMR": "1.235 OMR", "10 USD / 3": "$3.33"])
 }
+
+@Test(arguments: [("today\n10\n20", "15"), ("10\ntrue\n20", "15"), ("10\n5pm\n20 KWD", "15.000 KWD"), ("5 kg\n3 m\n5 m", "4 m"), ("today\n9am", nil), ("10\n20", "15")])
+func anAverageDividesByWhatItsTotalCounts(_ lines: String, _ average: String?) {
+    #expect(sheet(lines).quickAverage?.stringValue == average)
+}

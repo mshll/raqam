@@ -9,7 +9,7 @@ struct QuickStatistics {
         switch type {
         case .count: .decimal(Decimal(values.count))
         case .total: total
-        case .average: averagedTotal == .none ? .none : Operation.binary(.divisionOperator, averagedTotal, .decimal(Decimal(values.count)), in: customization)
+        case .average: average
         case .median: median
         case .lesser: ranked.min { order($0, $1) == .orderedAscending } ?? .none
         case .greater: ranked.max { order($0, $1) == .orderedAscending } ?? .none
@@ -21,24 +21,26 @@ struct QuickStatistics {
     }
 
     var total: EvaluationResult {
-        fold(.additionOperator)
+        fold(.additionOperator).result
     }
 
-    /// The total an average divides.
-    private var averagedTotal: EvaluationResult {
-        QuickStatistics(values: UnitArithmetic.temperatures(values), customization: customization).total
+    /// The total over the number of values in it (`today`, 10 and 20 average 15).
+    private var average: EvaluationResult {
+        let (total, count) = QuickStatistics(values: UnitArithmetic.temperatures(values), customization: customization).fold(.additionOperator)
+        return total == .none ? .none : Operation.binary(.divisionOperator, total, .decimal(Decimal(count)), in: customization)
     }
 
     /// A left fold; a value the running result cannot take (another unit, `1e40` then `3`) replaces it, a time written `H:MM` adds as a
     /// length of time (`8:15` and `7:45` = 16 hours), other dates, errors and booleans add nothing, and nothing to fold is none.
-    private func fold(_ operation: TokenSubType) -> EvaluationResult {
-        values.reduce(nil) { (running: EvaluationResult?, member) in
+    /// `count` is how many values the result holds.
+    private func fold(_ operation: TokenSubType) -> (result: EvaluationResult, count: Int) {
+        values.reduce(nil) { (running: (result: EvaluationResult, count: Int)?, member) in
             guard let value = SheetScope.referenced(member).map({ DateArithmetic.length($0) ?? $0 }), value.decimalValue != nil || Laptimes.durationSeconds(value) != nil, !value.isDate else { return running }
-            guard let running else { return value }
-            let result = Operation.binary(operation, running, value, in: customization)
-            if case .error = result { return value }
-            return result
-        } ?? .none
+            guard let running else { return (value, 1) }
+            let result = Operation.binary(operation, running.result, value, in: customization)
+            if case .error = result { return (value, 1) }
+            return (result, running.count + 1)
+        } ?? (.none, 0)
     }
 
     /// Values with an amount. Declarations hold a variable, which has no amount here (verify-qs `decl-only`).
@@ -74,7 +76,7 @@ struct QuickStatistics {
     }
 
     private var reduction: EvaluationResult {
-        fold(.subtractionOperator)
+        fold(.subtractionOperator).result
     }
 
     private static func amount(_ result: EvaluationResult) -> Decimal? {
