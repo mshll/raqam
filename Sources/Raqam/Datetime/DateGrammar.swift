@@ -271,7 +271,7 @@ extension DateScanner {
 
     /// A spelled whole number as an hour before a minus (`three - 5pm` = 2 hours; `three to 5pm` = 5:00 PM).
     private func spelledHour(_ k: Int) -> Int? {
-        guard let token = token(k), token.type == .numberWord, case .decimal(let value)? = token.value, value.isInteger,
+        guard let token = token(k), token.type == .numberWord, case .decimal(let value)? = token.value, value.isInteger, (value * 3600).checkedInt != nil,
               isType(k + 1, .operator, .subtractionOperator) else { return nil }
         return value.checkedInt
     }
@@ -1564,7 +1564,7 @@ extension DateScanner {
                 // `9:60:00 pm` = 10:00 PM, `1:59:75 pm` = 2:00 PM: with seconds and a meridiem, minutes and seconds past 59 carry.
                 guard minute.value < 60 || second != nil && meridiem(end) != nil else { return nil }
                 if let pm = meridiem(end) {
-                    let total = hour.value * 3600 + minute.value * 60 + (second ?? 0)
+                    guard let total = (Decimal(hour.value * 3600) + Decimal(minute.value) * 60 + Decimal(second ?? 0)).checkedInt else { return nil }
                     var run = DateRun(start: k, end: end + 1, clock: ClockTime(hour: Self.hour(total / 3600, pm: pm), minute: total / 60 % 60, second: second.map { _ in total % 60 }, nanosecond: nanosecond))
                     if second != nil { run.phrases.append((k, end + 1, .dateComponents)) }
                     return run

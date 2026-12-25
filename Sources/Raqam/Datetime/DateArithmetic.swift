@@ -370,16 +370,16 @@ enum DateArithmetic {
     }
 
     static func adding(_ stamp: Datestamp, _ components: DateComponents, sign: Decimal) -> Datestamp {
-        let factor = sign < 0 ? -1 : 1
+        let signed = { (value: Int) in sign < 0 && value != .min ? -value : value }
         var scaled = DateComponents()
         for component in [Calendar.Component.year, .month, .weekOfYear, .day, .hour, .minute, .second, .nanosecond] {
-            if let value = components.value(for: component), value != 0 { scaled.setValue(factor < 0 && value != .min ? -value : value, for: component) }
+            if let value = components.value(for: component), value != 0 { scaled.setValue(signed(value), for: component) }
         }
         let calendar = stamp.calendarEnvironment.calendar
         var date = calendar.date(byAdding: scaled, to: stamp.date) ?? stamp.date
         // `tomorrow - 15 months 9 workdays` = March 8: with workdays in the span only they move the date.
         if let workdays = components.weekday, workdays != 0 {
-            date = BusinessDays.adding(workdays * factor, to: stamp.date, environment: stamp.calendarEnvironment, calendar: calendar)
+            date = BusinessDays.adding(signed(workdays), to: stamp.date, environment: stamp.calendarEnvironment, calendar: calendar)
         }
         // A written zero times the date and a part under a second does not type it (`today + 1 day 0 hours` = Tomorrow at
         // 12:00 PM, `today - 1 minute 500 ms` = 11:58 AM, `today + 2 days 500 ms` = March 20).

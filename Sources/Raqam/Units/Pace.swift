@@ -3,7 +3,7 @@ import Foundation
 /// Pace: a lap time per distance unit, `5:30 per km`.
 enum PaceArithmetic {
     static func seconds(_ pace: Pace) -> Decimal {
-        Decimal((pace.laptime.hour ?? 0) * 3600 + pace.laptime.minute * 60) + (pace.laptime.seconds ?? 0)
+        Laptimes.seconds(pace.laptime)
     }
 
     /// Seconds split through dates from now, kept to the millisecond (`5:30 per km / 7` = 47.143 s) or, for a conversion, rounded to whole

@@ -29,7 +29,7 @@ extension ResultFormatter {
 
     private func ratio(of value: Decimal, preferredDenominator: Int?) -> (numerator: Int, denominator: Int)? {
         let remainder = (value - value.rounded(0, .down)).parsedDouble
-        let (numerator, denominator) = preferredDenominator.map { (Int(remainder * Double($0)), $0) } ?? Self.rationalApproximation(remainder)
+        let (numerator, denominator) = preferredDenominator.map { ($0 <= 2000 ? Int(remainder * Double($0)) : 0, $0) } ?? Self.rationalApproximation(remainder)
         return numerator > 0 && denominator <= 2000 ? (numerator, denominator) : nil
     }
 

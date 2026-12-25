@@ -3,7 +3,7 @@ import Foundation
 /// Laptime and frametime arithmetic.
 enum Laptimes {
     static func seconds(_ laptime: Laptime) -> Decimal {
-        laptime.negativeSeconds ?? Decimal(laptime.hour ?? 0) * 3600 + Decimal(laptime.minute * 60) + (laptime.seconds ?? 0)
+        laptime.negativeSeconds ?? Decimal(laptime.hour ?? 0) * 3600 + Decimal(laptime.minute) * 60 + (laptime.seconds ?? 0)
     }
 
     /// A negative duration shows as 00:00:00 and keeps its value down to the first date, a NaN one being that (`6:00:00 to 5:30:00`,
@@ -44,7 +44,8 @@ enum Laptimes {
         let named = components.day != nil || components.hour != nil
         guard minute >= 60 || second >= 60 else { return Laptime(hour: named ? hour : nil, minute: minute, seconds: Decimal(second) + fraction) }
         let rest = laptime(Decimal(minute) * 60 + Decimal(second) + fraction, now: now)
-        return Laptime(hour: hour + (rest.hour ?? 0), minute: rest.minute, seconds: rest.seconds)
+        let (total, carryOverflow) = hour.addingReportingOverflow(rest.hour ?? 0)
+        return carryOverflow ? Laptime(hour: 0, minute: 0, seconds: 0) : Laptime(hour: total, minute: rest.minute, seconds: rest.seconds)
     }
 
     /// Seconds a duration value stands for, when it is one.
@@ -142,7 +143,7 @@ enum Laptimes {
     }
 
     static func frames(_ frametime: Frametime) -> Decimal {
-        Decimal((frametime.hour * 60 + frametime.minute) * 60 + frametime.second) * frametime.fps + Decimal(frametime.frame)
+        (Decimal(frametime.hour) * 3600 + Decimal(frametime.minute) * 60 + Decimal(frametime.second)) * frametime.fps + Decimal(frametime.frame)
     }
 
     /// Whole seconds of `frames / fps`, then the leftover fraction of a second in frames, rounded (`1000 frames at 23.976 fps` = 41 s 17

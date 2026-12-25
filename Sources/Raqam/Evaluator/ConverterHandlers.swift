@@ -215,12 +215,14 @@ struct ConverterHandler: Sendable {
     }
 
     /// What a converter makes of a value it does not read: the value itself (`5 to hours and minutes` = 5, `5% in dms` = 5%, `Q1 to
-    /// 2 dp`), none for an amount (`5 kg to date`). A time gives a rounding step or a base its number, or 0 (`1h30m in base 2` = 0b10,
-    /// `Q1 to nearest 5` = 0), and a day is an error there (`now to 2 dp`).
+    /// 2 dp`), none for an amount (`5 kg to date`) or a number whose step is past Int (`2 to nearest 9223372036854775808th`). A time
+    /// gives a rounding step or a base its number, or 0 (`1h30m in base 2` = 0b10, `Q1 to nearest 5` = 0), and a day is an error there
+    /// (`now to 2 dp`).
     private static func unread(_ value: EvaluationResult, _ token: Token, _ identifier: ConverterIdentifier, in customization: EngineCustomization) -> EvaluationResult {
         let takesNumber = zeroForNothing.contains(identifier)
         switch value {
         case .unitExpression, .unit: return .none
+        case .decimal where takesNumber: return .none
         case .date where identifier == .roundedToNearestFraction: return convert(.decimal(0), token, in: customization)
         case .date where takesNumber || [.roundedToDp, .toCurrencyWithExplicitRate].contains(identifier): return .error(.SilentError)
         case .date, .datespan:
