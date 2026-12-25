@@ -261,6 +261,7 @@ func aLengthOfTimeDoesNotFollowTheClockChange(_ now: String) throws {
         "9223372036854775807:30 per km * 2": "4423994432:30:00/km", "9223372036854775806 hours 150 minutes to laptime": "00:00:00",
         "today - -9223372036854775808 workdays 3 days": "December 31, 4714", "0.9999999999999999999 to nearest 9223372036854775807th": "1",
         "2 to nearest 9223372036854775808th": "", "2:20:30:9223372036854775807 * 2": "00:00:00:00",
+        "gcd of 340282366920938463463374607431768211455 and 1e127": "Error: ∞", "gcd of 1e127 and 3": "1", "lcm of 1e40 and 7": "7e40",
         "0:45 minus 1e9999999999999": "", "5pm - -9223372036854775807": "", "20% to 9223372036854775807 dp": "20%", "1/3 to -9223372036854775808 dp": "0",
     ])
     #expect(!Calculator(customization: .notepad).calculate("0:45 + 200000000000000000.5 hours + 0:45").isEmptyResult)

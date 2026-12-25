@@ -247,15 +247,16 @@ enum MathFunctions {
         return result
     }
 
+    /// NaN when the remainders do not settle: 38 digits take under 200 rounds, and a pair whose remainder is rounded can go round
+    /// forever (`gcd of 340282366920938463463374607431768211455 and 1e127`).
     static func gcd(_ a: Decimal, _ b: Decimal) -> Decimal {
         var (big, small) = b < a ? (a, b) : (b, a)
-        var rounds = 0
-        while small != 0 && rounds < 100_000_000 {
+        for _ in 0..<1000 {
+            if small == 0 { return big.magnitude }
             if small.isNaN { return .nan }
             (big, small) = (small, Arithmetic.floorModulo(big, small))
-            rounds += 1
         }
-        return big.magnitude
+        return .nan
     }
 
     static func lcm(_ a: Decimal, _ b: Decimal) -> Decimal {
