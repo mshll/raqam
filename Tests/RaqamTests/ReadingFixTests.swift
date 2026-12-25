@@ -175,3 +175,14 @@ func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ averag
 @Test func lengthsOfTimeWithSecondsAddToThoseWithout() {
     expect(["1:30 + 0:45 + 2:15:30": "04:30:30", "1:30 + 0:45 - 0:15:30": "01:59:30", "2:15:30 - 1:30": "00:45:30", "2:15:30 + 1:30 - 0:45": "03:00:30"])
 }
+
+@Test func anAmountAloneInBracketsIsAValue() {
+    #expect(sheet("(6'2\")")[0].result?.stringValue == "6 feet 2 inches")
+    #expect(sheet("(20 MB/s)")[0].result?.stringValue == "20 MB/s")
+    #expect(sheet("wall = (5 ft 6 in)\nwall * 2")[1].result?.stringValue == "11 feet")
+    #expect(sheet("x = (5 kg) + 2 kg")[0].result?.stringValue == "7 kg")
+    #expect(sheet("x = (2 hours) + 30 min")[0].result?.stringValue == "2 hours 30 min")
+    #expect(sheet("x = (9am) + 2 hours")[0].result?.stringValue == "11:00 AM")
+    #expect(sheet("price 5 (3 kg)")[0].result?.stringValue == "5")
+    #expect(sheet("(5 abc)")[0].result?.isEmptyResult == true)
+}

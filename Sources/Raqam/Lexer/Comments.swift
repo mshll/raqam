@@ -190,11 +190,12 @@ enum Comments {
                 open = nil
                 let before = result[..<start].last { !$0.isWhitespace }, after = tokens[(index + 1)...].first { !$0.isWhitespace }
                 if before?.type == .functionName { continue }
-                let opensOperand = before.map { [.operator, .wordComment, .unidentified].contains($0.type) } ?? true
+                let opensOperand = before.map { [.operator, .equals, .wordComment, .unidentified].contains($0.type) } ?? true
                 // After an amount it opens no operand either (`5 kg (5 abc) + 1 kg` = 6 kg).
                 let besideOperator = before?.type == .operator || after?.type == .operator && opensOperand
                     && (before.map { $0.type == .operator } ?? true || context.units(Array(result[..<start])).last { !$0.isWhitespace }?.type != .unitExpression)
                 let content = timed(joiningVariables(Array(result[(start + 1)..<(result.count - 1)]), names, context.source), context)
+                if (before == nil || before?.type == .equals) && after == nil && isAmount(content, context) { continue }
                 if readsAsMath(content, besideOperator: besideOperator, context) { continue }
                 let comment = context.source.token(.bracketComment, spanning: [result[start]] + content + [token])
                 result.removeSubrange(start...)
@@ -202,6 +203,12 @@ enum Comments {
             }
         }
         return result
+    }
+
+    /// An amount alone on its line, or alone after a name, is a value (`(6'2")`, `wall = (5 ft 6 in)`).
+    private static func isAmount(_ content: [Token], _ context: ParseContext) -> Bool {
+        let items = context.units(content).filter { !$0.isWhitespace }
+        return items.count == 1 && [.unitExpression, .compoundUnitExpression].contains(items[0].type)
     }
 
     /// A bracket pair is a comment unless its content reads as math: two numbers (`(5 abc 3)`, `(1, 2)`), a function

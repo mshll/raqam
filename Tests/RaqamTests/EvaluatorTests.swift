@@ -501,7 +501,7 @@ func bangNamesArePhrases(_ expression: String, _ isPhrase: Bool) {
     let collection = LineCollection(multiLineText: "x = 2\ninterest repayment on 30 for (18 months) At 150%\n(18 months)", customization: .notepad)
     collection.evaluateAll()
     #expect(collection[1].result?.stringValue == "46.7063122308")
-    #expect(collection[2].result?.stringValue == "")
+    #expect(collection[2].result?.stringValue == "18 months")
 }
 
 @Test func callOverflowsStayErrors() {
