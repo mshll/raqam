@@ -6,6 +6,7 @@ enum CurrencyPrecision: Equatable {
     case subunit
 
     private static let zeroDigitCodes: Set = ["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]
+    private static let threeDigitCodes: Set = ["BHD", "JOD", "KWD", "LYD", "OMR", "TND"]
     static let cryptoCodes: Set = [
         "ADA", "AVAX", "BCH", "BNB", "BSV", "BTC", "DASH", "DOGE", "DOT", "EOS", "ETC", "ETH", "LINK", "LTC", "LUNA", "NEO", "POL", "SHIB", "SOL", "TON", "TRX", "UNI", "USDT", "XLM", "XMR", "XRP",
     ]
@@ -20,7 +21,7 @@ enum CurrencyPrecision: Equatable {
             if Self.cryptoCodes.contains(code) {
                 self = .crypto
             } else {
-                self = .minorDigits(code == "BHD" ? 3 : Self.zeroDigitCodes.contains(code) ? 0 : 2)
+                self = .minorDigits(Self.threeDigitCodes.contains(code) ? 3 : Self.zeroDigitCodes.contains(code) ? 0 : 2)
             }
         }
     }

@@ -30,7 +30,7 @@ private func value(_ expression: String, _ customization: EngineCustomization = 
 
 @Test(arguments: [
     ("$10", "$10.00"), ("10 EUR", "€10.00"), ("-$10", "-$10.00"), ("$-10", "-$10.00"), ("EUR -10", "-€10.00"), ("US$10", "$10.00"),
-    ("10 KWD", "10.00 KWD"), ("150000 KWD", "150k KWD"), ("150000 CHF", "CHF 150K"), ("10 pound sterling", "£10.00"),
+    ("10 KWD", "10.000 KWD"), ("150000 KWD", "150k KWD"), ("150000 CHF", "CHF 150K"), ("10 pound sterling", "£10.00"),
     ("80000mexican pesos", "80,000.00 MXN"), ("1 1/2 USD", "$1.50"), ("-1 1/2 USD", "-$1.50"), ("10 TZS", "10"),
 ])
 func recognisesAndFormatsAmounts(_ expression: String, _ expected: String) {

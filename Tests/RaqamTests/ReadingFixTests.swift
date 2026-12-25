@@ -191,3 +191,9 @@ func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ averag
     let calculator = Calculator(customization: .notepad.convertTo(locale: Locale(identifier: "ar_KW")))
     #expect(calculator.calculate("5 ft 6 in * 2").stringValue == "١١ قدم")
 }
+
+@Test func aDinarTotalKeepsItsThirdDecimal() {
+    #expect(sheet("1.001 KWD\n2.002 KWD").quickSum?.stringValue == "3.003 KWD")
+    #expect(sheet("1.001 KWD\n2.002 KWD").quickAverage?.stringValue == "1.502 KWD")
+    expect(["10 KWD / 4": "2.500 KWD", "1.2345 OMR": "1.235 OMR", "10 USD / 3": "$3.33"])
+}
