@@ -461,7 +461,9 @@ extension DateScanner {
         // A bare month right before a quarter it does not take is a date word (`March Q1`, `today March Q1` = [March] [Q1]).
         if case .month? = run.core, run.clock == nil, !quartered, let quarter = quarterWord(run.end), quarterWord(quarter) == nil { return (run.end, .token(retyped(k, .dateWord, .dateWordMonthOfYear))) }
         guard var stamp = environment.resolve(run.core, run.clock, zone: run.zone) else { return nil }
-        stamp.isHoursAndMinutes = run.core == nil && !run.hasZone && run.end == run.start + 3 && isType(run.start + 1, .colon)
+        if run.core == nil, !run.hasZone, run.end == run.start + 3, isType(run.start + 1, .colon), let clock = run.clock {
+            stamp.writtenTime = TimeInterval(clock.hour * 3600 + clock.minute * 60)
+        }
         if quartered { stamp = written(stamp, run) }
         // A bare month with its quarter is a quarter stamp on its first day (`3000 March Q2 + 1 day` = March 2; seeking,
         // `March Q1` = March 1).

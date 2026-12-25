@@ -204,9 +204,7 @@ enum Laptimes {
     }
 
     private static func timeOfDay(_ stamp: Datestamp) -> Decimal {
-        var calendar = stamp.calendar
-        if let zone = stamp.timezone { calendar.timeZone = zone }
-        return Decimal(calendar.timeOfDay(stamp.date))
+        Decimal(stamp.timeOfDay)
     }
 }
 
@@ -240,8 +238,7 @@ enum Datespans {
     /// `Q1 - 5pm` = 12 weeks 5 days 7 hours: the span's length less the stamp's time of day, in seconds; `+` adds it, in hours
     /// for a whole hour (`Q1 + 5pm` = `hour: 2177`), spread from weeks for minutes, and not at all for seconds.
     private static func withTimeOfDay(_ span: Datespan, _ operation: TokenSubType, _ stamp: Datestamp, now: Date) -> EvaluationResult? {
-        let clock = stamp.calendar
-        let time = Int(clock.timeOfDay(stamp.date))
+        let time = Int(stamp.timeOfDay)
         let length = Int(span.endDate.timeIntervalSince(span.startDate))
         switch operation {
         case .subtractionOperator:

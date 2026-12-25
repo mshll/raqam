@@ -226,6 +226,26 @@ func aLengthOfTimeDoesNotFollowTheClockChange(_ now: String) throws {
     }
 }
 
+/// New York's clock goes from 2 AM to 3 AM on 8 March 2026.
+@Test func aLengthOfTimeTheClockSkipsIsAsWritten() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+    let date = try Date("2026-03-08T16:00:00Z", strategy: .iso8601)
+    var customization = EngineCustomization.standardWith(locale: Locale(identifier: "en_US"), calendar: calendar)
+    customization.clock = { date }
+    customization.machineTimeZoneOverride = calendar.timeZone
+    let collection = LineCollection(multiLineText: "2:30\n1:00", customization: customization)
+    collection.evaluateAll()
+    #expect(collection.quickSum?.stringValue == "3 hours 30 min")
+    let calculator = Calculator(customization: customization)
+    for (line, answer) in [
+        "2:30 * 2": "5 hours", "2:30 / 2": "1 hour 15 min", "2:30 + 1:00": "3 hours 30 min", "2:30 in hours": "2.5 hours", "2:30 in hours and minutes": "2 hours 30 min",
+        "2:30 as timespan": "2 hours 30 min", "3:15:00 - 2:30": "00:45:00", "2:30": "3:30 AM", "(2:30 + 2 hours) in hours": "5.5 hours",
+    ] {
+        #expect(calculator.calculate(line).stringValue == answer, "\(line)")
+    }
+}
+
 /// Beirut's clock goes from midnight to 1 AM on 29 March 2026.
 @Test func aTimeOnADayWithoutMidnightIsAsTheClockShowsIt() throws {
     var calendar = Calendar(identifier: .gregorian)

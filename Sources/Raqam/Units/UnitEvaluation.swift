@@ -120,7 +120,7 @@ extension ConverterHandler {
             var calendar = Calendar(identifier: .gregorian)
             // A date-seeking answer's clock is the machine's (`3 hours` then `line1 in minutes` = 1,290 min on a +03 machine).
             calendar.timeZone = stamp.debugZone ?? stamp.timezone ?? stamp.calendarEnvironment.calendar.timeZone
-            let seconds = Decimal(calendar.timeOfDay(stamp.date).rounded(.down))
+            let seconds = Decimal((stamp.writtenTime ?? calendar.timeOfDay(stamp.date)).rounded(.down))
             return .unitExpression(UnitExpression(value: UnitConversion.value(seconds, from: UnitIdentifier.seconds.unit, to: unit), unit: unit))
         }
         if case .timestamp(let timestamp) = value {

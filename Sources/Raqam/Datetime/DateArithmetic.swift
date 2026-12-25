@@ -279,8 +279,7 @@ enum DateArithmetic {
     }
 
     private static func secondsIntoDay(_ stamp: Datestamp) -> Int {
-        let calendar = stamp.calendar
-        return Int(calendar.timeOfDay(stamp.date).rounded(.down))
+        Int(stamp.timeOfDay.rounded(.down))
     }
 
     /// An amount past Decimal adds nothing (`today + 1e400 days` = today, `today + 1e400 hours` = 12:00 PM); Int.max as written
@@ -974,6 +973,9 @@ extension Datestamp {
         return calendar
     }
 
+    /// Seconds into the day, as written where the clock skips the time.
+    var timeOfDay: TimeInterval { writtenTime ?? calendar.timeOfDay(date) }
+
     /// As `calendar`, but the machine's calendar.
     var machineCalendar: Calendar {
         var calendar = calendarEnvironment.machineCalendar
@@ -987,7 +989,7 @@ extension Datestamp {
         stamp.dateFormatTemplate = dateFormatTemplate
         stamp.representedComponents = representedComponents
         stamp.debugZone = debugZone
-        stamp.isHoursAndMinutes = isHoursAndMinutes
+        if isHoursAndMinutes { stamp.writtenTime = date == self.date ? writtenTime : calendar.timeOfDay(date) }
         stamp.isMovedClock = isMovedClock
         return stamp
     }

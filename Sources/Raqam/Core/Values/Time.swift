@@ -130,8 +130,10 @@ public struct Datestamp: Hashable, Sendable {
     var isZoneConversion: Bool = false
     /// A clock an amount moved (`5pm + 10 hours`): a difference takes the instant it holds.
     var isMovedClock: Bool = false
-    /// `4:30`, which is a length of time as much as a time of day.
-    var isHoursAndMinutes: Bool = false
+    /// The seconds `4:30` stands for, which is a length of time as much as a time of day. The date holds a later clock where the clock
+    /// skips the time (`2:30` in New York on 8 March 2026 is 3:30 AM).
+    var writtenTime: TimeInterval?
+    var isHoursAndMinutes: Bool { writtenTime != nil }
     var specialDayType: SpecialDayType?
     var dateFormatTemplate: String?
     private var representedComponentsBox: Boxed<DateComponents>?

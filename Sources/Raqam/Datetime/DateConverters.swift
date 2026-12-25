@@ -160,10 +160,8 @@ enum DateConversion {
             return .timespan(timespan)
         case .laptime(let laptime): return timespan(laptime)
         case .date(let stamp) where stamp.hasClockTime:
-            var calendar = stamp.calendar
-            if let zone = stamp.timezone { calendar.timeZone = zone }
-            let time = calendar.dateComponents([.hour, .minute, .second], from: stamp.date)
-            return .timespan(Timespan(dateComponents: DateComponents(hour: time.hour, minute: time.minute, second: time.second), prefersDefaultFormatting: true))
+            let time = Int(stamp.timeOfDay)
+            return .timespan(Timespan(dateComponents: DateComponents(hour: time / 3600, minute: time / 60 % 60, second: time % 60), prefersDefaultFormatting: true))
         case .datespan(let span) where !span.isReversed:
             let components = Datespans.calendar.dateComponents([.month], from: span.startDate, to: span.endDate)
             return .timespan(Timespan(dateComponents: DateComponents(month: components.month), representedInterval: DateInterval(start: span.startDate, end: span.endDate)))
@@ -227,9 +225,7 @@ enum DateConversion {
         case .iso8601: return value
         case .date(let stamp) where stamp.hasClockTime:
             // `5pm in minutes` = 1,020 min: the time of day on the stamp's own clock.
-            var calendar = stamp.calendar
-            if let zone = stamp.timezone { calendar.timeZone = zone }
-            seconds = Decimal(calendar.timeOfDay(stamp.date))
+            seconds = Decimal(stamp.timeOfDay)
         default: return nil
         }
         return .unitExpression(UnitExpression(value: seconds / unit.converter.coefficient, unit: unit))
@@ -255,7 +251,7 @@ enum DateConversion {
         case .date(let stamp) where stamp.hasClockTime:
             // `3pm in hours and minutes` = 15 hours: a time's whole seconds into its day, from now.
             interval = nil
-            timeOfDay = Decimal(stamp.calendar.timeOfDay(stamp.date)).floored
+            timeOfDay = Decimal(stamp.timeOfDay).floored
         case .date:
             var components = DateComponents()
             for unit in units { components.setValue(0, for: unit) }
