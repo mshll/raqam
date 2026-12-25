@@ -241,3 +241,15 @@ func aLengthOfTimeDoesNotFollowTheClockChange(_ now: String) throws {
     ])
     #expect(!Calculator(customization: .notepad).calculate("0:45 + 200000000000000000.5 hours + 0:45").isEmptyResult)
 }
+
+/// In a process of its own, where no earlier line has loaded a function.
+@Test func aCallIsReadTheSameOnTheFirstLine() async {
+    await #expect(processExitsWith: .success) {
+        let calculator = Calculator(customization: .notepad)
+        for (line, answer) in [
+            "max(1 m, 2 ft)": "1 m", "max(3, 9)": "9", "min($5, $7, $9)": "$5.00", "sum(3, 9)": "12", "average(10 kg, 20 kg)": "15 kg", "median(1, 2, 9)": "2",
+        ] as KeyValuePairs {
+            precondition(calculator.calculate(line).stringValue == answer)
+        }
+    }
+}

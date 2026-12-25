@@ -8,6 +8,8 @@ final class FunctionList: Sendable {
         var isCompiled: [Bool]
         /// The last line whose sequences were compiled: a parse asks for the same line several times.
         var line: String?
+        /// Whether that line's words had an `of`.
+        var readsOf = false
         /// Whether an expression has the word as a literal, for each word asked.
         var literals: [String: Bool] = [:]
     }
@@ -22,7 +24,7 @@ final class FunctionList: Sendable {
 
     /// The sequences whose literal words are all in `words`, the lowercased words of `context`'s line.
     func contained(in words: Set<String>, _ context: ParseContext) -> [PrototypeSequence] {
-        compileLine(context)
+        compileLine(context, readsOf: words.contains("of"))
         return state.withLock { $0.index.contained(in: words) }
     }
 
@@ -49,11 +51,12 @@ final class FunctionList: Sendable {
         return state.withLock(\.index.sequences)
     }
 
-    private func compileLine(_ context: ParseContext) {
+    /// `SpokenAmounts` reads `max(3, 9)` as `max of 3, 9`, so an `of` can be missing from the text.
+    private func compileLine(_ context: ParseContext, readsOf: Bool = false) {
         let line = context.source.text
-        guard state.withLock(\.line) != line else { return }
-        compile(context) { catalogue.expressions(in: line, isCompiled: $0) }
-        state.withLock { $0.line = line }
+        guard state.withLock({ $0.line != line || readsOf && !$0.readsOf }) else { return }
+        compile(context) { catalogue.expressions(in: readsOf ? line + " of" : line, isCompiled: $0) }
+        state.withLock { ($0.line, $0.readsOf) = (line, readsOf) }
     }
 
     /// Compiles outside the lock, so two threads may compile one expression; the first result stays.
