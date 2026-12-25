@@ -29,11 +29,11 @@ struct QuickStatistics {
         QuickStatistics(values: UnitArithmetic.temperatures(values), customization: customization).total
     }
 
-    /// A left fold; a value the running result cannot take (another unit, `1e40` then `3`) replaces it, dates, errors and booleans add
-    /// nothing, and nothing to fold is none.
+    /// A left fold; a value the running result cannot take (another unit, `1e40` then `3`) replaces it, a time written `H:MM` adds as a
+    /// length of time (`8:15` and `7:45` = 16 hours), other dates, errors and booleans add nothing, and nothing to fold is none.
     private func fold(_ operation: TokenSubType) -> EvaluationResult {
         values.reduce(nil) { (running: EvaluationResult?, member) in
-            guard let value = SheetScope.referenced(member), value.decimalValue != nil, !value.isDate else { return running }
+            guard let value = SheetScope.referenced(member).map({ DateArithmetic.length($0) ?? $0 }), value.decimalValue != nil || Laptimes.durationSeconds(value) != nil, !value.isDate else { return running }
             guard let running else { return value }
             let result = Operation.binary(operation, running, value, in: customization)
             if case .error = result { return value }

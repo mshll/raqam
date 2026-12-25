@@ -153,6 +153,25 @@ private func expect(_ answers: KeyValuePairs<String, String>, sourceLocation: So
     ])
 }
 
+private func sheet(_ text: String) -> LineCollection {
+    let collection = LineCollection(multiLineText: text, customization: .notepad)
+    collection.evaluateAll()
+    return collection
+}
+
+@Test(arguments: [
+    ("8h 15m\n7h 45m", "16 hours", "8 hours"), ("1h30m\n2 hours", "3 hours 30 min", "1 hour 45 min"), ("2 hours\n1h30m", "3 hours 30 min", "1 hour 45 min"),
+    ("0:45:10\n1:15:20", "02:00:30", "01:00:15"), ("9am to 5pm\n10am to 2pm", "12 hours", "6 hours"), ("mon = 8:15\ntue = 7:45", "16 hours", "8 hours"), ("8:15\n2 hours", "10 hours 15 min", "5 hours 7 min 30 s"),
+])
+func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ average: String) {
+    #expect(sheet(lines).quickSum?.stringValue == total)
+    #expect(sheet(lines).quickAverage?.stringValue == average)
+}
+
+@Test func aTotalLeavesDatesOut() {
+    #expect(sheet("today\n1h30m\n5pm").quickSum?.stringValue == "1 hour 30 min")
+}
+
 @Test func lengthsOfTimeWithSecondsAddToThoseWithout() {
     expect(["1:30 + 0:45 + 2:15:30": "04:30:30", "1:30 + 0:45 - 0:15:30": "01:59:30", "2:15:30 - 1:30": "00:45:30", "2:15:30 + 1:30 - 0:45": "03:00:30"])
 }
