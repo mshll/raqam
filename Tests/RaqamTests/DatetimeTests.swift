@@ -730,12 +730,12 @@ func countsDaysOfTheMonthInTheCalendarFromTheMachineDay(_ expression: String, _ 
 }
 
 /// A duration converts to a laptime through a timespan: weeks drop out, a whole amount is uncapped, and the seconds split on the
-/// binary value; laptime arithmetic stops at the bound.
+/// binary value; laptime arithmetic keeps the weeks and stops at the bound.
 @Test(arguments: [
     ("2^64 hours to laptime", "00:00:00"), ("4423994433 hours to laptime", "4423994433:00:00"), ("1/3 hours to laptime", "00:20:00"),
     ("200.5 hours to laptime", "32:30:00"), ("2 weeks to laptime", "00:00:00"), ("1000000 seconds to laptime", "277:46:40"),
-    ("59.9996 seconds to laptime", "00:00:60"), ("0:00:00 + 1 week 2 hours", "02:00:00"), ("1/3 hours + 0:00:00", "00:20:00"),
-    ("2^64 hours + 1:00:00", "01:00:00"), ("2^62 seconds to laptime", "4423994432:30:00"),
+    ("59.9996 seconds to laptime", "00:00:60"), ("0:00:00 + 1 week 2 hours", "170:00:00"), ("1/3 hours + 0:00:00", "00:20:00"),
+    ("2^64 hours + 1:00:00", "4423994432:30:00"), ("2^62 seconds to laptime", "4423994432:30:00"),
 ])
 func convertsDurationsToLaptimesThroughATimespan(_ expression: String, _ expected: String) {
     #expect(value(expression) == expected)

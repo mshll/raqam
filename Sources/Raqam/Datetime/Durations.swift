@@ -68,7 +68,7 @@ enum Laptimes {
         case .additionOperator, .subtractionOperator:
             if case .decimal = lhs, case .laptime = rhs { return rhs }
             if case .laptime = lhs, case .decimal = rhs { return lhs }
-            guard let left = converted(lhs, now: now).map(seconds), let right = converted(rhs, now: now).map(seconds) else { return EvaluationResult.none }
+            guard let left = durationSeconds(lhs), let right = durationSeconds(rhs) else { return EvaluationResult.none }
             return .laptime(laptime(operation == .additionOperator ? left + right : left - right, now: now))
         case .multiplicationOperator:
             if case .laptime(let laptime) = lhs, case .decimal(let factor) = rhs { return .laptime(Self.laptime(seconds(laptime) * factor, now: now)) }
@@ -80,8 +80,8 @@ enum Laptimes {
             case (.laptime(let laptime), .decimal(let divisor)): return .laptime(Self.laptime(seconds(laptime) / divisor, now: now))
             case (.laptime(let left), .laptime(let right)): return .decimal(CurrencyArithmetic.ratio(seconds(left), seconds(right)))
             case (.decimal, .laptime): return rhs
-            case (.laptime, .timespan), (.laptime, .unitExpression), (.unitExpression, .laptime):
-                guard let left = converted(lhs, now: now).map(seconds), let right = converted(rhs, now: now).map(seconds) else { return withAmount(lhs, operation, rhs, now: now) ?? EvaluationResult.none }
+            case (.laptime, .timespan), (.timespan, .laptime), (.laptime, .unitExpression), (.unitExpression, .laptime):
+                guard let left = durationSeconds(lhs), let right = durationSeconds(rhs) else { return withAmount(lhs, operation, rhs, now: now) ?? EvaluationResult.none }
                 return .decimal(CurrencyArithmetic.ratio(left, right))
             default: return withAmount(lhs, operation, rhs, now: now) ?? EvaluationResult.none
             }
@@ -205,7 +205,7 @@ enum Laptimes {
     private static func timeOfDay(_ stamp: Datestamp) -> Decimal {
         var calendar = stamp.calendar
         if let zone = stamp.timezone { calendar.timeZone = zone }
-        return Decimal(stamp.date.timeIntervalSince(calendar.startOfDay(for: stamp.date)))
+        return Decimal(calendar.timeOfDay(stamp.date))
     }
 }
 
@@ -240,7 +240,7 @@ enum Datespans {
     /// for a whole hour (`Q1 + 5pm` = `hour: 2177`), spread from weeks for minutes, and not at all for seconds.
     private static func withTimeOfDay(_ span: Datespan, _ operation: TokenSubType, _ stamp: Datestamp, now: Date) -> EvaluationResult? {
         let clock = stamp.calendar
-        let time = Int(stamp.date.timeIntervalSince(clock.startOfDay(for: stamp.date)))
+        let time = Int(clock.timeOfDay(stamp.date))
         let length = Int(span.endDate.timeIntervalSince(span.startDate))
         switch operation {
         case .subtractionOperator:

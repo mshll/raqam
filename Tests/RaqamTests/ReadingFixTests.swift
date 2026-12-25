@@ -202,3 +202,34 @@ func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ averag
 func anAverageDividesByWhatItsTotalCounts(_ lines: String, _ average: String?) {
     #expect(sheet(lines).quickAverage?.stringValue == average)
 }
+
+@Test func aTimeWithSecondsKeepsTheWeeksItIsAddedTo() {
+    #expect(sheet("1 week 2 hours\n0:30:00").quickSum?.stringValue == "170:30:00")
+    expect(["1 week 2 hours + 0:30:00": "170:30:00", "200.5 hours + 0:00:00": "200:30:00", "2 weeks - 1:00:00": "335:00:00", "1 week / 1:00:00": "168", "2 h 30 min / 1:15:00": "2"])
+}
+
+/// The clock went forward at 2 AM on 8 March 2026 in New York and back on 1 November.
+@Test(arguments: ["2026-03-08T16:00:00Z", "2026-11-01T17:00:00Z"])
+func aLengthOfTimeDoesNotFollowTheClockChange(_ now: String) throws {
+    let date = try Date(now, strategy: .iso8601)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+    var customization = EngineCustomization.standardWith(locale: Locale(identifier: "en_US"), calendar: calendar)
+    customization.clock = { date }
+    customization.machineTimeZoneOverride = calendar.timeZone
+    let collection = LineCollection(multiLineText: "8:15\n7:45", customization: customization)
+    collection.evaluateAll()
+    #expect(collection.quickSum?.stringValue == "16 hours")
+    let calculator = Calculator(customization: customization)
+    for (line, answer) in ["8:15 + 7:45": "16 hours", "8:15 * 2": "16 hours 30 min", "2:15:30 - 1:30": "00:45:30", "1:30:00 + 5pm": "18:30:00", "3pm in hours and minutes": "15 hours", "-200 days in weeks and days": "-28 weeks 4 days"] {
+        #expect(calculator.calculate(line).stringValue == answer, "\(line)")
+    }
+}
+
+/// Beirut's clock goes from midnight to 1 AM on 29 March 2026.
+@Test func aTimeOnADayWithoutMidnightIsAsTheClockShowsIt() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Beirut"))
+    let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 29, hour: 8, minute: 15)))
+    #expect(calendar.timeOfDay(day) == 29_700)
+}

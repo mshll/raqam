@@ -229,7 +229,7 @@ enum DateConversion {
             // `5pm in minutes` = 1,020 min: the time of day on the stamp's own clock.
             var calendar = stamp.calendar
             if let zone = stamp.timezone { calendar.timeZone = zone }
-            seconds = Decimal(stamp.date.timeIntervalSince(calendar.startOfDay(for: stamp.date)))
+            seconds = Decimal(calendar.timeOfDay(stamp.date))
         default: return nil
         }
         return .unitExpression(UnitExpression(value: seconds / unit.converter.coefficient, unit: unit))
@@ -255,7 +255,7 @@ enum DateConversion {
         case .date(let stamp) where stamp.hasClockTime:
             // `3pm in hours and minutes` = 15 hours: a time's whole seconds into its day, from now.
             interval = nil
-            timeOfDay = Decimal(stamp.date.timeIntervalSince(stamp.calendar.startOfDay(for: stamp.date))).floored
+            timeOfDay = Decimal(stamp.calendar.timeOfDay(stamp.date)).floored
         case .date:
             var components = DateComponents()
             for unit in units { components.setValue(0, for: unit) }
@@ -263,7 +263,8 @@ enum DateConversion {
         default: interval = nil
         }
         guard let seconds = timeOfDay ?? Laptimes.durationSeconds(value) ?? interval.map({ Decimal($0.duration) }) else { return nil }
-        let calendar = environment.calendar
+        // Weeks and shorter units of an amount have one length, whatever the clock does between its ends.
+        let calendar = interval == nil && !units.contains(.month) && !units.contains(.year) ? Timespans.utc : environment.calendar
         let start = interval?.start ?? environment.calendarEnvironment.now
         let end = interval?.end ?? start.addingTimeInterval(NSDecimalNumber(decimal: seconds).doubleValue)
         let computed = calendar.dateComponents(Set(units), from: start, to: end)

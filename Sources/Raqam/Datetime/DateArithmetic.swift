@@ -280,7 +280,7 @@ enum DateArithmetic {
 
     private static func secondsIntoDay(_ stamp: Datestamp) -> Int {
         let calendar = stamp.calendar
-        return Int(stamp.date.timeIntervalSince(calendar.startOfDay(for: stamp.date)).rounded(.down))
+        return Int(calendar.timeOfDay(stamp.date).rounded(.down))
     }
 
     /// An amount past Decimal adds nothing (`today + 1e400 days` = today, `today + 1e400 hours` = 12:00 PM); Int.max as written
@@ -910,7 +910,7 @@ extension Timespans {
     static let firstDate = Date(timeIntervalSinceReferenceDate: -211_845_067_200)
     static let lastDate = Date(timeIntervalSinceReferenceDate: 15_927_175_497_600)
 
-    private static let utc: Calendar = {
+    static let utc: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         return calendar
@@ -955,6 +955,15 @@ extension Timespans {
         }
         if remaining > 0 { components.nanosecond = NSDecimalNumber(decimal: remaining.rounded(3, .plain) * 1_000_000_000).intValue }
         return components
+    }
+}
+
+extension Calendar {
+    /// Seconds into the day as the clock shows them, also after the clock has changed that day.
+    func timeOfDay(_ date: Date) -> TimeInterval {
+        let day = 86400.0
+        let seconds = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: day) + TimeInterval(timeZone.secondsFromGMT(for: date))
+        return (seconds + 2 * day).truncatingRemainder(dividingBy: day)
     }
 }
 
