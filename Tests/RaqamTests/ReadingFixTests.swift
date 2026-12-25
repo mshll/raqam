@@ -186,3 +186,8 @@ func aTotalAndAnAverageCountDurations(_ lines: String, _ total: String, _ averag
     #expect(sheet("price 5 (3 kg)")[0].result?.stringValue == "5")
     #expect(sheet("(5 abc)")[0].result?.isEmptyResult == true)
 }
+
+@Test func aWholeCompoundAmountHasNoZeroPartInArabicDigits() {
+    let calculator = Calculator(customization: .notepad.convertTo(locale: Locale(identifier: "ar_KW")))
+    #expect(calculator.calculate("5 ft 6 in * 2").stringValue == "١١ قدم")
+}

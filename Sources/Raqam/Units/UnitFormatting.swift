@@ -59,8 +59,7 @@ extension ResultFormatter {
         let rest = (major - whole) * parts.factor
         if value == 0 { return plainText(0) + " " + unitName((parts.inMinor ? parts.minor : parts.major).unit, amount: 0) }
         if whole == 0 { return measuredText(rest, parts.minor) }
-        let restText = plainText(Decimal(rest))
-        guard restText != "0", restText != "-0" else { return measuredText(whole, parts.major) }
+        guard plainText(Decimal(rest.magnitude)) != plainText(0) else { return measuredText(whole, parts.major) }
         return measuredText(whole, parts.major) + " " + measuredText(rest, parts.minor)
     }
 
