@@ -233,3 +233,11 @@ func aLengthOfTimeDoesNotFollowTheClockChange(_ now: String) throws {
     let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 29, hour: 8, minute: 15)))
     #expect(calendar.timeOfDay(day) == 29_700)
 }
+
+@Test func aNumberNearTheIntegerLimitGetsAnAnswer() {
+    expect([
+        "2:200000000000000000:30": "4423994432:30:00", "2:15:9223372036854775807": "4423994432:30:00", "18:14:9223372036854775807 today": "March 18",
+        "0:45 minus 1e9999999999999": "", "5pm - -9223372036854775807": "", "20% to 9223372036854775807 dp": "20%", "1/3 to -9223372036854775808 dp": "0",
+    ])
+    #expect(!Calculator(customization: .notepad).calculate("0:45 + 200000000000000000.5 hours + 0:45").isEmptyResult)
+}

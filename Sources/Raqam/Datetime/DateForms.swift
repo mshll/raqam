@@ -368,7 +368,7 @@ extension DateScanner {
         guard parts.count == 3, meridiem(end) == nil else { return nil }
         // `7:60:59` = 08:00:59, `9:60:60` = 10:01:00, `1:300:00` = 06:00:00: any digits, and minutes and seconds past 59 carry.
         let laptime = parts[1].value < 60 && parts[2].value < 60 ? Laptime(hour: parts[0].value, minute: parts[1].value, seconds: parts[2].decimal)
-            : Laptimes.laptime(Decimal(parts[0].value * 3600 + parts[1].value * 60) + parts[2].decimal, now: environment.now)
+            : Laptimes.laptime(Decimal(parts[0].value) * 3600 + Decimal(parts[1].value) * 60 + parts[2].decimal, now: environment.now)
         return (end, make(.laptime, k, end, value: .laptime(laptime)))
     }
 

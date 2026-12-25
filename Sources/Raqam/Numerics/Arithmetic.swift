@@ -248,9 +248,11 @@ extension Decimal {
         rounded(0, .down) == self
     }
 
+    /// A scale past every Decimal's digits rounds as the last one does; Foundation traps on one near Int's ends
+    /// (`20 to 9223372036854775807 dp`).
     func rounded(_ scale: Int, _ mode: NSDecimalNumber.RoundingMode) -> Decimal {
         var result = Decimal(), operand = self
-        NSDecimalRound(&result, &operand, scale, mode)
+        NSDecimalRound(&result, &operand, max(-200, min(scale, 128)), mode)
         return result
     }
 

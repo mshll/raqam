@@ -92,7 +92,7 @@ enum Intervals {
     static func toHour(_ stamp: Datestamp, hour: Int) -> EvaluationResult? {
         let calendar = stamp.calendarEnvironment.calendar
         let day = calendar.startOfDay(for: stamp.date)
-        let at = { (offset: Int) in day.addingTimeInterval(TimeInterval(offset * 3600)) }
+        let at = { (offset: Int) in day.addingTimeInterval(TimeInterval(offset) * 3600) }
         let afternoon = hour < 12 && calendar.component(.hour, from: stamp.date) >= 12
         let target = afternoon ? (at(hour + 12) > stamp.date ? at(hour + 12) : at(hour + 24)) : at(hour)
         guard target > stamp.date else { return nil }

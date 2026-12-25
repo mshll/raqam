@@ -878,8 +878,8 @@ extension DateScanner {
     /// alone it stays a laptime.
     func secondsClock(_ k: Int) -> DateRun? {
         guard let hour = integer(k), hour.digits <= 2, isType(k + 1, .colon), glued(k), glued(k + 1), let minute = integer(k + 2),
-              isType(k + 3, .colon), glued(k + 2), glued(k + 3), let seconds = secondsValue(k + 4), meridiem(k + 5) == nil else { return nil }
-        let total = hour.value * 3600 + minute.value * 60 + seconds.second
+              isType(k + 3, .colon), glued(k + 2), glued(k + 3), let seconds = secondsValue(k + 4), meridiem(k + 5) == nil,
+              let total = (Decimal(hour.value * 3600) + Decimal(minute.value) * 60 + Decimal(seconds.second)).checkedInt else { return nil }
         var run = DateRun(start: k, end: k + 5, clock: ClockTime(hour: total / 3600, minute: total / 60 % 60, second: total % 60, nanosecond: seconds.nanosecond))
         run.phrases.append((k, k + 5, .dateComponents))
         return run

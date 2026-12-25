@@ -222,7 +222,7 @@ enum DateArithmetic {
 
     /// `5pm - 3`, `March 4 - 10` as written: the interval to that hour or day, or nil to leave the minus to evaluation.
     static func interval(_ stamp: Datestamp, minus value: Decimal) -> EvaluationResult? {
-        let number = Int(NSDecimalNumber(decimal: value).doubleValue.rounded())
+        guard let number = Int(exactly: NSDecimalNumber(decimal: value).doubleValue.rounded()) else { return nil }
         if stamp.type == .clockTime { return Intervals.toHour(stamp, hour: number) }
         return dayOfMonthTypes.contains(stamp.type) ? Intervals.toDayOfMonth(stamp, day: number) : nil
     }
